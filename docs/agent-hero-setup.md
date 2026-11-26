@@ -34,6 +34,46 @@ Vercel only.
 | 6 | **Media storage** — S3-compatible bucket | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL` (+ `R2_ENDPOINT` for non-Cloudflare) | Cloudflare R2 works today. AWS S3 or Supabase Storage need a small code change first (region setting) — ask before using them. The bucket must allow public reads (or a CDN in front) and CORS `GET` from the site's origin. |
 | 7 | **Admin access** | `ADMIN_EMAILS` | Your email; gives you the Admin panel after sign-in. |
 
+### Cloudflare R2 step by step (row 6)
+
+1. dash.cloudflare.com → **R2 Object Storage** (a payment method is required
+   even on the free tier: 10 GB storage, no download fees).
+2. **Create bucket** → name `agent-hero-media`, location Automatic.
+3. Bucket → **Settings → Public Development URL** → Enable → copy the
+   `https://pub-….r2.dev` URL. (Rate-limited, fine for testing; at launch,
+   connect a custom domain such as `media.yourdomain.com` under
+   **Custom Domains** and use that URL instead.)
+4. Bucket → **Settings → CORS policy** → Add:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": [
+         "https://agent-hero-pi.vercel.app",
+         "https://agent-hero-dakeninc.vercel.app"
+       ],
+       "AllowedMethods": ["GET", "HEAD"],
+       "AllowedHeaders": ["*"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
+   (Add `https://yourdomain.com` when the domain is live.)
+5. R2 overview → **Manage R2 API Tokens → Create API token** → permission
+   **Object Read & Write**, apply to **specific bucket** `agent-hero-media` →
+   create. Copy the **Access Key ID** and **Secret Access Key** (shown once).
+   The **Account ID** is on the R2 overview page.
+6. Vercel Production variables:
+
+   | Variable | Value |
+   |---|---|
+   | `R2_ACCOUNT_ID` | the Account ID |
+   | `R2_ACCESS_KEY_ID` | the Access Key ID (Sensitive) |
+   | `R2_SECRET_ACCESS_KEY` | the Secret Access Key (Sensitive) |
+   | `R2_BUCKET` | `agent-hero-media` |
+   | `R2_PUBLIC_BASE_URL` | the `https://pub-….r2.dev` URL, no trailing slash |
+
 Then: **redeploy**, and make the site public — Vercel → agent-hero → Settings →
 **Deployment Protection** → Vercel Authentication off for Production (or add
 the custom domain, which is excluded). Higgsfield and Stripe webhooks can't
