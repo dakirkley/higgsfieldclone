@@ -18,7 +18,7 @@ export const realEstateNiche: Niche = {
       "Agent Hero turns listing photos into show-ready media: virtual staging, twilight shots, renovation previews, 3D floor plans and video tours — with MLS disclosure labels built in.",
     titleSuffix: "AI listing media for real estate agents",
     // Placeholders until the domain is set up (see docs/decisions.md → Niche packs).
-    productionUrl: "https://agent-hero.vercel.app",
+    productionUrl: "https://agent-hero-dakeninc.vercel.app",
     supportEmail: "support@agenthero.example",
     // Resend's shared test sender: delivers only to the Resend account owner
     // until a sending domain is verified and EMAIL_FROM is set.
