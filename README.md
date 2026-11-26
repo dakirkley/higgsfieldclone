@@ -128,7 +128,8 @@ NEXT_PUBLIC_NICHE=default       # Vireo (empty means the same)
 NEXT_PUBLIC_NICHE=real-estate   # Agent Hero: listing media for real estate agents
 ```
 
-**Agent Hero** (`niches/real-estate`) sells listing tools modeled on
+**Agent Hero** (`niches/real-estate`; setup and launch steps in
+[`docs/agent-hero-setup.md`](docs/agent-hero-setup.md)) sells listing tools modeled on
 Higgsfield Property Studio's photo formats, rebuilt on public-API models:
 virtual staging (four styles), listing enhance, day to dusk, curb appeal,
 kitchen remodel, paint & floors, floor plan to 3D (all Marketing Studio Flare
