@@ -102,8 +102,10 @@ item from Community and blocks re-publishing; **Dismiss** closes the reports.
 
 ## Data
 
-* Indexes: `pnpm db:init` (idempotent). Required for the ledger's exactly-once
-  guarantees — run it before the first deploy.
+* Indexes: ensured on every production boot (`instrumentation.ts`, logged as
+  `[db:init] … indexes ensured` when it seeds) and by `pnpm db:init`. Required
+  for the ledger's exactly-once guarantees; if `[db:init]` logs an error, run
+  `pnpm db:init` against the database before taking traffic.
 * Outputs live in R2 under `u/{userId}/{generationId}/{n}.{ext}`; uploads under
   `u/{userId}/uploads/`. Deleting a generation deletes its objects.
 * Backups: enable Atlas continuous backup; R2 has no versioning by default.
@@ -111,7 +113,7 @@ item from Community and blocks re-publishing; **Dismiss** closes the reports.
 ## Launch checklist
 
 - [ ] Every `(required)` variable in `.env.example` set in Production.
-- [ ] `pnpm db:init` against the production database.
+- [ ] First production boot logged `[db:init]` without errors (or `pnpm db:init` was run).
 - [ ] `pnpm pricing:sync` with the live key; no placeholder prices in admin.
 - [ ] Final plan prices and credit allowances in `lib/billing/plans.ts`; Stripe prices match.
 - [ ] Stripe in live mode, webhook endpoint + events configured, test purchase refunded.
