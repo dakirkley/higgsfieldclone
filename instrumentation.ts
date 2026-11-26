@@ -10,7 +10,9 @@ export async function register() {
   const { env } = await import("./lib/env")
   const value = env()
   if (value.NODE_ENV === "production" && value.MONGODB_URI) {
-    void initDatabase()
+    // Awaited: on serverless, work left running after register() can be
+    // frozen once the first response is sent, leaving the seed half done.
+    await initDatabase()
     return
   }
   if (value.NODE_ENV !== "development" || !value.MONGODB_URI) return
@@ -37,17 +39,14 @@ export async function register() {
   setInterval(() => void tick(), 5_000).unref()
 }
 
-/** Once per server process: ensure indexes and seed missing presets (never overwrites). */
+/** Indexes + preset seed when they changed; one read otherwise. Never blocks boot on failure. */
 async function initDatabase() {
   try {
-    const { db } = await import("./lib/db/mongo")
-    const { ensureIndexes } = await import("./lib/db/indexes")
-    const { seedPresets } = await import("./lib/presets")
-    const indexes = await ensureIndexes(await db())
-    const inserted = await seedPresets()
-    if (inserted)
+    const { ensureDatabaseReady } = await import("./lib/db/init")
+    const result = await ensureDatabaseReady()
+    if (result !== "ready")
       console.info(
-        `[db:init] ${indexes.length} indexes ensured, ${inserted} presets seeded`
+        `[db:init] ${result.indexes} indexes ensured, ${result.presets} presets seeded`
       )
   } catch (error) {
     console.error("[db:init]", error instanceof Error ? error.message : error)

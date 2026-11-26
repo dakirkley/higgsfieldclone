@@ -2,6 +2,9 @@ import "server-only"
 
 import type { Db } from "mongodb"
 
+/** Bump when an index is added or changed: production re-runs ensureIndexes on its next start. */
+export const INDEXES_VERSION = 1
+
 /**
  * Every index the app relies on. Idempotent: createIndex is a no-op when the
  * same index exists. Used by `pnpm db:init` and by the test harness.

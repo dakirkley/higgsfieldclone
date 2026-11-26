@@ -103,8 +103,11 @@ item from Community and blocks re-publishing; **Dismiss** closes the reports.
 
 ## Data
 
-* Indexes: ensured on every production boot (`instrumentation.ts`, logged as
-  `[db:init] … indexes ensured` when it seeds) and by `pnpm db:init`. Required
+* Indexes: ensured on production start (`lib/db/init.ts`, awaited by
+  `instrumentation.ts`, logged as `[db:init] … indexes ensured` when it runs)
+  and by `pnpm db:init`. An `app_meta` marker skips the work until
+  `INDEXES_VERSION` (lib/db/indexes.ts) or the niche's preset list changes —
+  bump `INDEXES_VERSION` when adding an index. Required
   for the ledger's exactly-once guarantees; if `[db:init]` logs an error, run
   `pnpm db:init` against the database before taking traffic.
 * Outputs live in R2 under `u/{userId}/{generationId}/{n}.{ext}`; uploads under
