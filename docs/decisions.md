@@ -174,6 +174,15 @@ image, Plus 6 / 8, Ultra 8 / 12.
   Brand, domain (`agent-hero-dakeninc.vercel.app`, Vercel project `agent-hero`) and support address are
   placeholders; `EMAIL_FROM` defaults to Resend's test sender until a domain
   is verified.
+- **GoHighLevel email (2026-11-26):** with `GHL_API_TOKEN` + `GHL_LOCATION_ID`
+  set, every email (sign-in link, credits added) goes through that
+  sub-account: upsert the contact by email, send via Conversations, then add
+  the `GHL_CONTACT_TAG` (default `<brand> user`; tagging is best effort and
+  never fails a delivered email). Any GHL error falls back to Resend. Sign-in
+  links are kept in GHL's conversation history, so their lifetime drops from
+  60 to 15 minutes when GHL is on (they were already single-use). Production
+  needs Resend or GHL, not necessarily both. Nothing is tied to an account:
+  the token decides the sub-account.
 - **Reconcile cron is daily (2026-11-26):** Vercel Hobby rejects schedules
   more frequent than once a day. Webhooks finish runs; for production run the
   reconciler every minute (Vercel Pro or an external cron, see README).

@@ -99,6 +99,7 @@ item from Community and blocks re-publishing; **Dismiss** closes the reports.
 | `HF_CREDENTIALS` | Create the new key in the console first, deploy, then revoke the old key. |
 | `STRIPE_WEBHOOK_SECRET` | Roll in the Stripe dashboard; Stripe retries failed deliveries. |
 | `CRON_SECRET` | Update in Vercel; Vercel Cron sends the new value automatically. |
+| `GHL_API_TOKEN` | Create a new Private Integration token in the same sub-account, update Vercel, redeploy, then delete the old token. Until then, failed GHL sends fall back to Resend (`[email] GoHighLevel failed, using Resend`). |
 
 ## Data
 

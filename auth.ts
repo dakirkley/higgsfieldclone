@@ -11,7 +11,7 @@ import { grantCredits } from "@/lib/billing/ledger"
 import type { Role } from "@/lib/db/collections"
 import { mongoClient } from "@/lib/db/mongo"
 import { isE2eAddress, sendEmail } from "@/lib/email/send"
-import { env } from "@/lib/env"
+import { env, ghlConfigured } from "@/lib/env"
 import { rateLimit } from "@/lib/rate-limit"
 
 declare module "next-auth" {
@@ -21,6 +21,8 @@ declare module "next-auth" {
 }
 
 const MAGIC_LINK_MAX_AGE = 60 * 60
+/** Sign-in links sent through GoHighLevel sit in its conversation history: keep them short-lived. */
+const GHL_MAGIC_LINK_MAX_AGE = 15 * 60
 
 /** Adapter that creates users with our defaults (role, empty buckets, plan). */
 function adapter(): Adapter {
@@ -54,6 +56,9 @@ function clientIp(request: Request): string {
 
 function config(): NextAuthConfig {
   const value = env()
+  const linkMaxAge = ghlConfigured(value)
+    ? GHL_MAGIC_LINK_MAX_AGE
+    : MAGIC_LINK_MAX_AGE
   return {
     adapter: adapter(),
     session: { strategy: "database", maxAge: 60 * 60 * 24 * 30 },
@@ -62,7 +67,7 @@ function config(): NextAuthConfig {
       Resend({
         apiKey: value.AUTH_RESEND_KEY ?? "dev-console",
         from: value.EMAIL_FROM,
-        maxAge: MAGIC_LINK_MAX_AGE,
+        maxAge: linkMaxAge,
         normalizeIdentifier: normalizeEmail,
         async sendVerificationRequest({ identifier, url, request }) {
           const email = normalizeEmail(identifier)
@@ -83,7 +88,7 @@ function config(): NextAuthConfig {
             url,
             brand: BRAND.name,
             host,
-            expiresInMinutes: MAGIC_LINK_MAX_AGE / 60,
+            expiresInMinutes: linkMaxAge / 60,
             supportEmail: value.SUPPORT_EMAIL,
           }
           await sendEmail({

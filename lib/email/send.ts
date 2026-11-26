@@ -1,16 +1,22 @@
 import "server-only"
 
 import type { ReactElement } from "react"
+import { render } from "@react-email/render"
 import { ObjectId } from "mongodb"
 import { Resend } from "resend"
 
+import { BRAND } from "@/lib/brand"
 import { collections } from "@/lib/db/collections"
-import { env } from "@/lib/env"
+import { env, ghlConfigured, type Env } from "@/lib/env"
+
+import { sendGhlEmail } from "./ghl"
 
 /**
- * Transactional email through Resend. Without AUTH_RESEND_KEY outside
- * production, the message is printed to the server log and kept in the
- * dev_mailbox collection (24 h TTL) so E2E tests can follow magic links.
+ * Transactional email. With GoHighLevel configured it goes through that
+ * sub-account (the recipient becomes a tagged contact) and falls back to
+ * Resend if GHL fails; otherwise it goes through Resend. With neither,
+ * outside production, the message is printed to the server log and kept in
+ * the dev_mailbox collection (24 h TTL) so E2E tests can follow magic links.
  */
 let resend: Resend | undefined
 
@@ -40,9 +46,22 @@ export async function sendEmail(input: {
   const capture =
     Boolean(input.devUrl) &&
     ((value.E2E_TEST_MODE && process.env.VERCEL_ENV !== "production") ||
-      (!value.AUTH_RESEND_KEY && value.NODE_ENV !== "production"))
+      (!value.AUTH_RESEND_KEY &&
+        !ghlConfigured(value) &&
+        value.NODE_ENV !== "production"))
   if (capture) await storeDevMail(input.to, input.subject, input.devUrl!)
   if (capture && isE2eAddress(input.to)) return
+  if (ghlConfigured(value)) {
+    try {
+      await sendThroughGhl(value, input)
+      return
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error)
+      if (!value.AUTH_RESEND_KEY)
+        throw new Error(`Email delivery failed: ${reason}`)
+      console.error(`[email] GoHighLevel failed, using Resend: ${reason}`)
+    }
+  }
   if (value.AUTH_RESEND_KEY) {
     resend ??= new Resend(value.AUTH_RESEND_KEY)
     const { error } = await resend.emails.send({
@@ -61,6 +80,28 @@ export async function sendEmail(input: {
     `\n[email:dev] To: ${input.to}\n[email:dev] Subject: ${input.subject}\n${
       input.devUrl ? `[email:dev] Link: ${input.devUrl}\n` : ""
     }`
+  )
+}
+
+async function sendThroughGhl(
+  value: Env,
+  input: { to: string; subject: string; react: ReactElement; text: string }
+): Promise<void> {
+  await sendGhlEmail(
+    {
+      token: value.GHL_API_TOKEN!,
+      locationId: value.GHL_LOCATION_ID!,
+      baseUrl: value.GHL_API_BASE_URL,
+      tag: value.GHL_CONTACT_TAG,
+      ...(value.GHL_EMAIL_FROM ? { emailFrom: value.GHL_EMAIL_FROM } : {}),
+      source: BRAND.name,
+    },
+    {
+      to: input.to,
+      subject: input.subject,
+      html: await render(input.react),
+      text: input.text,
+    }
   )
 }
 

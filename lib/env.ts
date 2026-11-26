@@ -31,6 +31,22 @@ const schema = z.object({
 
   AUTH_SECRET: optionalString,
   AUTH_RESEND_KEY: optionalString,
+  /**
+   * GoHighLevel: when the token and location are set, email goes through
+   * that sub-account (recipients become tagged contacts) and Resend is the
+   * fallback. See lib/email/ghl.ts.
+   */
+  GHL_API_TOKEN: optionalString,
+  GHL_LOCATION_ID: optionalString,
+  GHL_API_BASE_URL: optionalString.transform(
+    (value) => value ?? "https://services.leadconnectorhq.com"
+  ),
+  /** Blank = "<brand> user", e.g. "Agent Hero user". */
+  GHL_CONTACT_TAG: optionalString.transform(
+    (value) => value ?? `${NICHE.brand.name} user`
+  ),
+  /** Blank = the sub-account's default sender. */
+  GHL_EMAIL_FROM: optionalString,
   /** Blank = the niche pack's sender and support address. */
   EMAIL_FROM: optionalString.transform(
     (value) => value ?? NICHE.brand.emailFrom
@@ -91,7 +107,6 @@ export type Env = z.infer<typeof schema>
 
 const REQUIRED_IN_PRODUCTION = [
   "AUTH_SECRET",
-  "AUTH_RESEND_KEY",
   "MONGODB_URI",
   "HF_CREDENTIALS",
   "HF_WEBHOOK_SECRET",
@@ -127,7 +142,11 @@ export function env(): Env {
   }
   const value = parsed.data
   if (value.NODE_ENV === "production" && !isBuildPhase()) {
-    const missing = REQUIRED_IN_PRODUCTION.filter((key) => !value[key])
+    const missing: string[] = REQUIRED_IN_PRODUCTION.filter(
+      (key) => !value[key]
+    )
+    if (!value.AUTH_RESEND_KEY && !ghlConfigured(value))
+      missing.push("AUTH_RESEND_KEY (or GHL_API_TOKEN + GHL_LOCATION_ID)")
     if (missing.length)
       throw new EnvError(
         `Missing required production environment variables:\n${missing
@@ -141,6 +160,7 @@ export function env(): Env {
       !value.MONGODB_URI &&
         "MONGODB_URI unset → run `pnpm db:dev` for a local replica set",
       !value.AUTH_RESEND_KEY &&
+        !ghlConfigured(value) &&
         "AUTH_RESEND_KEY unset → magic links are printed to this log",
       !value.HF_CREDENTIALS &&
         "HF_CREDENTIALS unset → generation is disabled (use `pnpm mock:higgsfield` + HF_CREDENTIALS=mock:mock)",
@@ -155,6 +175,11 @@ export function env(): Env {
   }
   cached = value
   return value
+}
+
+/** GoHighLevel email (and contact sync) is on when both values are set. */
+export function ghlConfigured(value: Env = env()): boolean {
+  return Boolean(value.GHL_API_TOKEN && value.GHL_LOCATION_ID)
 }
 
 export function r2Configured(value: Env = env()): boolean {
