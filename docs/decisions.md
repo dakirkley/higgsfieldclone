@@ -160,6 +160,23 @@ image, Plus 6 / 8, Ultra 8 / 12.
   the "lime is reserved for the Generate CTA and active states" rule applies to
   whatever the accent is. The `default` pack reproduces the original Vireo site
   pixel for pixel.
+- **Agent Hero / real-estate pack (2026-11-26):** modeled on Higgsfield
+  Property Studio (Walkthrough, Flash Tour, Enhance, Renovation, Virtual
+  Staging, Floor plan to 3D). Property Studio runs only on Higgsfield's web app
+  (private `realtor-studio` endpoints, user session auth); it is not in the
+  REST API or MCP, so we rebuilt the photo formats on public models: one-photo
+  edits on Marketing Studio Flare (GPT Image 2.5, keeps room geometry), Flash
+  Tour on Seedance 2.5 references, exterior reveal on Kling 3.0. The narrated
+  Walkthrough (multi-stage agent, ~1,500–2,000 Higgsfield credits) is not
+  offered. MAGI-2 is on Higgsfield accounts but not in the API; it was used
+  only to make the pack's own marketing clips. Altered-photo results carry a
+  server-copied `disclosure` and a labeled download (MLS disclosure rules).
+  Brand, domain (`agent-hero.vercel.app`) and support address are
+  placeholders; `EMAIL_FROM` defaults to Resend's test sender until a domain
+  is verified.
+- **Reconcile cron is daily (2026-11-26):** Vercel Hobby rejects schedules
+  more frequent than once a day. Webhooks finish runs; for production run the
+  reconciler every minute (Vercel Pro or an external cron, see README).
 
 ## Implementation decisions (build)
 

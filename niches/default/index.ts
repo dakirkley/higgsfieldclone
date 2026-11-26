@@ -76,6 +76,7 @@ export const defaultNiche: Niche = {
   },
   effects: {
     navLabel: "Effects",
+    itemLabel: "effect",
     title: "Visual effects",
     description:
       "Ready-made looks and camera moves. Pick one, describe your subject, and the effect brings the lighting, lens and motion.",

@@ -16,6 +16,12 @@ export interface EffectCard {
   poster: string
   /** width / height of the tile. */
   aspect: number
+  /** Example input for the before/after on the preset page. */
+  before?: string
+  /** What the user uploads, when the preset edits their own photo. */
+  photoLabel?: string
+  /** Label results must carry, e.g. "Virtually staged". */
+  disclosure?: string
 }
 
 /** Our generated loops: landscape ones are 16:9, everything else is 9:16. */
@@ -43,6 +49,10 @@ export function toEffectCard(
     category: string
     coverUrl: string
     coverVideoUrl?: string
+    coverAspect?: number
+    beforeUrl?: string
+    photo?: { label: string }
+    disclosure?: string
   },
   index: number
 ): EffectCard {
@@ -61,8 +71,13 @@ export function toEffectCard(
     image: preset.coverUrl,
     ...(video ? { video } : {}),
     poster,
-    aspect: video
-      ? loopAspect(video)
-      : STILL_ASPECTS[index % STILL_ASPECTS.length]!,
+    aspect:
+      preset.coverAspect ??
+      (video
+        ? loopAspect(video)
+        : STILL_ASPECTS[index % STILL_ASPECTS.length]!),
+    ...(preset.beforeUrl ? { before: preset.beforeUrl } : {}),
+    ...(preset.photo ? { photoLabel: preset.photo.label } : {}),
+    ...(preset.disclosure ? { disclosure: preset.disclosure } : {}),
   }
 }

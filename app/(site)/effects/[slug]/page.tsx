@@ -1,14 +1,22 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound, unstable_rethrow } from "next/navigation"
-import { ChevronLeft, ImageIcon, Sparkles, Video } from "lucide-react"
+import { ChevronLeft, ImageIcon, Sparkles, Tag, Video } from "lucide-react"
 
 import { Atmosphere } from "@/components/marketing/atmosphere"
 import { loadEffects } from "@/components/marketing/data"
 import { toEffectCard, type EffectCard } from "@/components/marketing/effects"
 import { EffectTile, TileMedia } from "@/components/marketing/media-tile"
 import { SectionHeader } from "@/components/marketing/section-header"
+import { BeforeAfter } from "@/components/studio/before-after"
 import { getPreset } from "@/lib/presets"
+import { NICHE } from "@/niches"
+
+/** What this niche calls one preset ("effect", "tool") and the whole set. */
+const ITEM = NICHE.effects.itemLabel
+const ITEMS = NICHE.effects.navLabel.toLowerCase()
+const capitalized = (word: string) =>
+  word.charAt(0).toUpperCase() + word.slice(1)
 
 type Params = Promise<{ slug: string }>
 
@@ -33,12 +41,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params
   const effect = await load(slug)
-  if (!effect) return { title: "Effect not found" }
+  if (!effect) return { title: `${capitalized(ITEM)} not found` }
   return {
-    title: `${effect.title} effect`,
+    title: `${effect.title} ${ITEM}`,
     description: effect.description,
     openGraph: {
-      title: `${effect.title} · Visual effect`,
+      title: `${effect.title} · ${NICHE.effects.title}`,
       description: effect.description,
       images: [effect.image],
     },
@@ -61,7 +69,22 @@ export default async function EffectPage({ params }: { params: Params }) {
   const SurfaceIcon = effect.surface === "video" ? Video : ImageIcon
   const useHref = `/${effect.surface}?preset=${encodeURIComponent(effect.slug)}`
   // The detail view shows video loops at their own ratio and stills at 3:4.
-  const heroAspect = effect.video ? effect.aspect : 3 / 4
+  const heroAspect = effect.video || effect.before ? effect.aspect : 3 / 4
+  const steps = [
+    ["1", "Open it", `Use ${ITEM} loads it into the generator.`],
+    effect.photoLabel
+      ? [
+          "2",
+          "Upload your photo",
+          `Add ${effect.photoLabel}. Notes are optional.`,
+        ]
+      : [
+          "2",
+          "Add your subject",
+          "Describe who or what is in the shot, or add a reference.",
+        ],
+    ["3", "Generate", "The cost shows on the button before you press it."],
+  ]
 
   return (
     <div className="flex flex-col gap-16 md:gap-24">
@@ -90,7 +113,7 @@ export default async function EffectPage({ params }: { params: Params }) {
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="inline-flex h-7 items-center gap-1.5 rounded-lg bg-white/5 px-2.5 text-white/85">
                 <SurfaceIcon className="size-3.5" aria-hidden />
-                {effect.surface === "video" ? "Video effect" : "Image effect"}
+                {effect.surface === "video" ? "Video" : "Image"} {ITEM}
               </span>
               <span className="inline-flex h-7 items-center rounded-lg bg-white/5 px-2.5 text-white/85">
                 Runs on {effect.modelLabel}
@@ -99,30 +122,25 @@ export default async function EffectPage({ params }: { params: Params }) {
                 {effect.category}
               </span>
             </div>
+            {effect.disclosure ? (
+              <p className="flex max-w-[620px] items-start gap-2 text-xs leading-[18px] text-white/70">
+                <Tag className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                Results are marked “{effect.disclosure}” and download with the
+                label burned in, as MLS rules require.
+              </p>
+            ) : null}
             <Link
               href={useHref}
               className="btn-keycap mt-1 inline-flex h-12 items-center gap-2 rounded-xl px-6 text-base font-semibold"
             >
-              <Sparkles className="size-4" aria-hidden /> Use effect
+              <Sparkles className="size-4" aria-hidden /> Use {ITEM}
             </Link>
           </div>
           <ol
-            aria-label="How to use this effect"
+            aria-label={`How to use this ${ITEM}`}
             className="order-last grid w-full max-w-[620px] gap-2 self-start sm:grid-cols-3 lg:order-none lg:col-start-1 lg:row-start-3"
           >
-            {[
-              ["1", "Open it", "Use effect loads the look into the generator."],
-              [
-                "2",
-                "Add your subject",
-                "Describe who or what is in the shot, or add a reference.",
-              ],
-              [
-                "3",
-                "Generate",
-                "The cost shows on the button before you press it.",
-              ],
-            ].map(([step, title, body]) => (
+            {steps.map(([step, title, body]) => (
               <li
                 key={step}
                 className="flex flex-col gap-1 rounded-xl border border-hairline bg-surface/70 p-3"
@@ -145,13 +163,23 @@ export default async function EffectPage({ params }: { params: Params }) {
               width: `min(100%, 560px, calc(min(78svh, 760px) * ${heroAspect.toFixed(4)}))`,
             }}
           >
-            <TileMedia
-              image={effect.image}
-              video={effect.video}
-              poster={effect.poster}
-              alt={`${effect.title} example`}
-              eager
-            />
+            {effect.before && !effect.video ? (
+              <BeforeAfter
+                before={effect.before}
+                after={effect.image}
+                alt={`${effect.title} example`}
+                className="size-full"
+                imageClassName="size-full object-cover"
+              />
+            ) : (
+              <TileMedia
+                image={effect.image}
+                video={effect.video}
+                poster={effect.poster}
+                alt={`${effect.title} example`}
+                eager
+              />
+            )}
           </div>
         </div>
       </section>
@@ -163,21 +191,21 @@ export default async function EffectPage({ params }: { params: Params }) {
         >
           <SectionHeader
             id="more-title"
-            title="More effects"
+            title={`More ${ITEMS}`}
             description="Other looks worth a try."
             action={
               <Link
                 href="/effects"
                 className="inline-flex h-10 items-center rounded-xl bg-white/5 px-4 text-sm font-medium transition-colors hover:bg-white/10"
               >
-                See all effects
+                See all {ITEMS}
               </Link>
             }
           />
           <ul role="list" className="grid grid-cols-2 gap-2 md:grid-cols-4">
             {more.map((item) => (
               <li key={item.slug}>
-                <EffectTile effect={item} aspect={3 / 4} cta="Use effect" />
+                <EffectTile effect={item} aspect={3 / 4} cta={`Use ${ITEM}`} />
               </li>
             ))}
           </ul>

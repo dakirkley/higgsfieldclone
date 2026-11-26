@@ -124,6 +124,8 @@ export interface GenerationDoc {
   publishedAt?: Date
   unpublishedByAdmin?: boolean
   presetId?: string
+  /** Copied from the preset at submit: the label this result must carry. */
+  disclosure?: string
   createdAt: Date
   updatedAt: Date
   submittedAt?: Date
@@ -212,9 +214,19 @@ export interface PresetDoc {
   settings: Record<string, unknown>
   coverUrl: string
   coverVideoUrl?: string
+  /** width / height of the cover loop (niche loops aren't all 9:16). */
+  coverAspect?: number
   category: string
   order: number
   active: boolean
+  /** The preset edits an uploaded photo (see niches/types.ts PresetSeed). */
+  photo?: { label: string; hint: string }
+  /** Label every result must carry, e.g. "Virtually staged". */
+  disclosure?: string
+  /** Example input shown before/after against the cover. */
+  beforeUrl?: string
+  /** Media mode the generator opens in (e.g. "references"). */
+  mediaMode?: string
   createdAt: Date
   updatedAt: Date
 }

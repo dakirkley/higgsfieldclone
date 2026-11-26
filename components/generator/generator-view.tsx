@@ -1,13 +1,14 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ChevronRight, Wand2 } from "lucide-react"
+import { ChevronRight, ImagePlus, Wand2 } from "lucide-react"
 
 import { PromptBox } from "@/components/studio/prompt-box"
 import { StudioPromptBox } from "@/components/studio/studio-prompt-box"
 import type { Surface } from "@/generation/catalog/types"
 import type { PresetView } from "@/lib/presets"
 import { cn } from "@/lib/utils"
+import { NICHE } from "@/niches"
 
 import { Canvas } from "./canvas"
 import { ControlPanel, GenerateButton } from "./control-panel"
@@ -105,9 +106,11 @@ function ImageLayout({ generator }: { generator: Generator }) {
             onMediaRoleChange={generator.changeRole}
             library={generator.library}
             placeholder={
-              generator.preset
-                ? `Describe your subject — ${generator.preset.title} adds the look`
-                : "Describe the scene you imagine"
+              generator.preset?.photo
+                ? generator.preset.photo.hint
+                : generator.preset
+                  ? `Describe your subject — ${generator.preset.title} adds the look`
+                  : "Describe the scene you imagine"
             }
             prompt={generator.prompt}
             onPromptChange={generator.setPrompt}
@@ -148,10 +151,17 @@ function ImageLayout({ generator }: { generator: Generator }) {
                     Enhance
                   </PromptBox.Pill>
                 ) : null}
+                {generator.preset?.photo &&
+                !generator.media.some((item) => item.kind === "image") ? (
+                  <span className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground">
+                    <ImagePlus className="size-3.5" aria-hidden />
+                    Add {generator.preset.photo.label} with +
+                  </span>
+                ) : null}
                 {generator.preset ? (
                   <PromptBox.Pill
                     onClick={generator.clearPreset}
-                    aria-label="Remove effect"
+                    aria-label={`Remove ${NICHE.effects.itemLabel}`}
                   >
                     {generator.preset.title} ×
                   </PromptBox.Pill>

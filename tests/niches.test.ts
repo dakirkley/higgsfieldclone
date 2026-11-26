@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { MODELS as ALL_MODELS } from "@/generation/catalog/models.generated"
+import { parseSettings } from "@/generation/catalog/parse-settings"
 import type { GeneratorTab } from "@/generation/catalog/types"
 import { NICHES, nicheAllowsModel, resolveNiche } from "@/niches"
 import type { Niche } from "@/niches"
@@ -34,6 +35,26 @@ function mediaPaths(niche: Niche): string[] {
       (seed) => `${presets.coverDir ?? "/media/presets"}/${seed.slug}.jpg`
     ),
     ...Object.values(presets.loops),
+    ...presets.seed.flatMap((seed) => (seed.before ? [seed.before] : [])),
+    ...Object.values(niche.familyMedia ?? {}).flatMap((media) => [
+      media.cover,
+      ...(media.loop ? [media.loop] : []),
+    ]),
+  ]
+}
+
+/** Every link a pack renders, from copy and footer. */
+function links(niche: Niche): string[] {
+  const { hero, promo, closing } = niche.home
+  return [
+    hero.primary.href,
+    hero.secondary.href,
+    promo.cta.href,
+    closing.primary.href,
+    niche.effects.eyebrow.href,
+    ...niche.footer.columns.flatMap((column) =>
+      column.links.map((link) => link.href)
+    ),
   ]
 }
 
@@ -94,26 +115,50 @@ describe.each(Object.entries(NICHES))("niche %s", (key, niche) => {
     )
   })
 
-  it("links the footer only to models and tabs it sells", () => {
+  it("gives presets settings, modes and inputs their model accepts", () => {
+    for (const preset of niche.presets.seed) {
+      const model = byId.get(preset.modelId)!
+      const parsed = parseSettings(model, preset.settings)
+      for (const [key, value] of Object.entries(preset.settings))
+        expect(parsed[key], `${preset.slug}.${key}`).toBe(value)
+      if (preset.mediaMode)
+        expect(
+          model.mediaModes?.map((mode) => mode.id),
+          preset.slug
+        ).toContain(preset.mediaMode)
+      if (preset.photo)
+        expect(
+          (model.roles.reference ?? 0) + (model.roles.start ?? 0),
+          `${preset.slug} needs a model that takes a photo`
+        ).toBeGreaterThan(0)
+    }
+  })
+
+  it("links only to models, tabs and presets it has", () => {
+    const slugs = new Map(
+      niche.presets.seed.map((preset) => [preset.slug, preset.surface])
+    )
     const broken: string[] = []
-    for (const column of niche.footer.columns)
-      for (const link of column.links) {
-        const url = new URL(link.href, "https://example.test")
-        const surface = url.pathname.slice(1)
-        const model = url.searchParams.get("model")
-        const tab = url.searchParams.get("tab") as GeneratorTab | null
-        if (model && byId.get(model)?.surface !== surface)
-          broken.push(link.href)
-        else if (model && !soldIds.has(model)) broken.push(link.href)
-        if (
-          tab &&
-          !models.some(
-            (entry) =>
-              entry.surface === surface && (entry.tab ?? "create") === tab
-          )
+    for (const href of links(niche)) {
+      const url = new URL(href, "https://example.test")
+      const surface = url.pathname.slice(1)
+      const model = url.searchParams.get("model")
+      const tab = url.searchParams.get("tab") as GeneratorTab | null
+      const preset = url.searchParams.get("preset")
+      const effect = url.pathname.match(/^\/effects\/(.+)$/)?.[1]
+      if (preset && slugs.get(preset) !== surface) broken.push(href)
+      if (effect && !slugs.has(effect)) broken.push(href)
+      if (model && byId.get(model)?.surface !== surface) broken.push(href)
+      else if (model && !soldIds.has(model)) broken.push(href)
+      if (
+        tab &&
+        !models.some(
+          (entry) =>
+            entry.surface === surface && (entry.tab ?? "create") === tab
         )
-          broken.push(link.href)
-      }
+      )
+        broken.push(href)
+    }
     expect(broken).toEqual([])
   })
 

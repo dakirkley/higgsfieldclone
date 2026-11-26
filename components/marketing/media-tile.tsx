@@ -4,6 +4,7 @@ import { Sparkles } from "lucide-react"
 
 import { LoopVideo } from "@/components/media/loop-video"
 import { cn } from "@/lib/utils"
+import { NICHE } from "@/niches"
 
 import type { EffectCard } from "./effects"
 
@@ -77,7 +78,7 @@ export function EffectTile({
   return (
     <Link
       href={`/effects/${effect.slug}`}
-      aria-label={`${effect.title} effect`}
+      aria-label={`${effect.title} ${NICHE.effects.itemLabel}`}
       className={cn(
         "group relative block overflow-hidden rounded-xl bg-surface",
         className

@@ -220,20 +220,30 @@ export function useGenerator(surface: Surface, presets: PresetView[] = []) {
   )
 
   const hasInput = finalPrompt.trim().length > 0 || media.length > 0
+  // Photo presets (staging, renovation…) edit the user's own picture.
+  const missingPhoto = Boolean(
+    preset?.photo && !media.some((item) => item.kind === "image")
+  )
   // The endpoint these settings reach has no price (yet) on this deployment.
   const unpriced = Boolean(validation.path && !pricing.table[validation.path])
-  const disabledReason = !hasInput
-    ? model?.requirePrompt ||
-      !model?.roles ||
-      Object.keys(model.roles).length === 0
-      ? "Describe what you want to create."
-      : "Add a prompt or a reference."
-    : (validation.error ??
-      (unpriced
-        ? "This option isn't available yet. Try another model or setting."
-        : undefined))
+  const disabledReason = missingPhoto
+    ? `Add ${preset?.photo?.label ?? "a photo"} to continue.`
+    : !hasInput
+      ? model?.requirePrompt ||
+        !model?.roles ||
+        Object.keys(model.roles).length === 0
+        ? "Describe what you want to create."
+        : "Add a prompt or a reference."
+      : (validation.error ??
+        (unpriced
+          ? "This option isn't available yet. Try another model or setting."
+          : undefined))
   const canGenerate =
-    Boolean(validation.plane) && hasInput && !unpriced && !submitting
+    Boolean(validation.plane) &&
+    hasInput &&
+    !missingPhoto &&
+    !unpriced &&
+    !submitting
 
   /* ── Actions ───────────────────────────────────────────────────────────── */
   const generate = useCallback(async () => {

@@ -292,6 +292,7 @@ function GalleryTileComponent({
           ...(item.generation
             ? { cost: item.generation.cost - item.generation.refunded }
             : {}),
+          ...detailExtras(item),
         }}
         actions={itemActions}
         trigger={
@@ -307,6 +308,22 @@ function GalleryTileComponent({
       {itemActions.length ? <CardActions actions={itemActions} /> : null}
     </div>
   )
+}
+
+/** Before/after input and disclosure label for edits of a single photo. */
+function detailExtras(item: GalleryItem): {
+  before?: string
+  disclosure?: string
+} {
+  const run = item.generation
+  if (!run) return {}
+  const photos = run.media.filter((input) => input.kind === "image")
+  return {
+    ...(item.kind === "image" && photos.length === 1
+      ? { before: photos[0]!.url }
+      : {}),
+    ...(run.disclosure ? { disclosure: run.disclosure } : {}),
+  }
 }
 
 export const GalleryTile = memo(GalleryTileComponent)

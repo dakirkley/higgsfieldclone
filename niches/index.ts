@@ -1,9 +1,11 @@
 import { defaultNiche } from "./default"
+import { realEstateNiche } from "./real-estate"
 import type { Niche } from "./types"
 
 /** Every niche pack this codebase can build. Add a pack: one folder + one line here. */
 export const NICHES: Readonly<Record<string, Niche>> = {
   default: defaultNiche,
+  "real-estate": realEstateNiche,
 }
 
 /**
@@ -35,6 +37,7 @@ export type {
   Headline,
   Niche,
   PlanCopy,
+  PresetPhoto,
   PresetSeed,
   ShowcaseSlide,
   Step,

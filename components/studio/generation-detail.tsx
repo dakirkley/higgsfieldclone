@@ -4,12 +4,22 @@
 import { useState } from "react"
 import type { ReactElement, ReactNode } from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
-import { Check, Copy, Download, X } from "lucide-react"
+import {
+  Check,
+  Copy,
+  Download,
+  SplitSquareHorizontal,
+  Tag,
+  X,
+} from "lucide-react"
 
+import { useToast } from "@/components/providers/toaster"
+import { BeforeAfter } from "@/components/studio/before-after"
 import type { TileAction } from "@/components/studio/gallery/gallery-types"
 import { settingLabel } from "@/components/studio/settings-dialog"
 import { Button } from "@/components/ui/button"
 import { downloadMedia } from "@/lib/studio/download-media"
+import { downloadLabeled } from "@/lib/studio/labeled-download"
 import { cn } from "@/lib/utils"
 
 /**
@@ -29,6 +39,10 @@ export interface GenerationDetail {
   /** Credits this generation cost (net of refunds). */
   cost?: number
   author?: { name: string; image?: string }
+  /** The single input photo of an edit, for the before/after comparison. */
+  before?: string
+  /** Label the result must carry (e.g. "Virtually staged"). */
+  disclosure?: string
 }
 
 export interface GenerationDetailRow {
@@ -77,7 +91,12 @@ export function GenerationDetailModal({
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [comparing, setComparing] = useState(false)
+  const [labeling, setLabeling] = useState(false)
+  const toast = useToast()
   const kind = generation.mediaType ?? "image"
+  const before = kind === "image" ? generation.before : undefined
+  const labelable = kind === "image" && Boolean(generation.disclosure)
   const backdrop = kind === "image" ? generation.src : generation.poster
   const detailRows = rows ?? defaultRows(generation)
   const buttons = (actions ?? []).filter((action) => action.id !== "download")
@@ -130,6 +149,14 @@ export function GenerationDetailModal({
                     className="w-full"
                   />
                 </div>
+              ) : before && comparing ? (
+                <BeforeAfter
+                  before={before}
+                  after={generation.src}
+                  alt={generation.prompt ?? ""}
+                  className="rounded-xl shadow-2xl"
+                  imageClassName="max-h-[calc(100dvh-4rem)] max-w-full object-contain"
+                />
               ) : (
                 <img
                   src={generation.src}
@@ -181,6 +208,36 @@ export function GenerationDetailModal({
                 </DialogPrimitive.Close>
               </div>
               <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+                {generation.disclosure ? (
+                  <p className="flex items-start gap-2 rounded-xl bg-white/5 p-3 text-xs leading-[18px] text-muted-foreground">
+                    <Tag className="mt-0.5 size-3.5 shrink-0 text-foreground" />
+                    <span>
+                      <span className="font-medium text-foreground">
+                        {generation.disclosure}
+                      </span>{" "}
+                      — label this image when you publish it. MLS rules require
+                      disclosure of altered listing photos.
+                    </span>
+                  </p>
+                ) : null}
+                {before ? (
+                  <button
+                    type="button"
+                    aria-pressed={comparing}
+                    onClick={() => setComparing((value) => !value)}
+                    className={cn(
+                      "flex h-9 items-center justify-center gap-1.5 rounded-[10px] text-sm font-medium transition-colors",
+                      comparing
+                        ? "bg-white/15 text-foreground"
+                        : "bg-white/5 text-foreground hover:bg-white/10"
+                    )}
+                  >
+                    <SplitSquareHorizontal className="size-4" />
+                    {comparing
+                      ? "Hide before / after"
+                      : "Compare before / after"}
+                  </button>
+                ) : null}
                 {generation.prompt ? (
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between">
@@ -265,6 +322,32 @@ export function GenerationDetailModal({
                     <action.icon className="size-4" /> {action.label}
                   </button>
                 ))}
+                {labelable ? (
+                  <button
+                    type="button"
+                    disabled={labeling}
+                    onClick={async () => {
+                      setLabeling(true)
+                      try {
+                        await downloadLabeled(
+                          generation.src,
+                          generation.disclosure!
+                        )
+                      } catch (caught) {
+                        toast.error(
+                          "Couldn't label this image",
+                          caught instanceof Error ? caught.message : undefined
+                        )
+                      } finally {
+                        setLabeling(false)
+                      }
+                    }}
+                    className="col-span-2 flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-white/10 text-sm font-medium text-foreground transition-colors hover:bg-white/15 disabled:opacity-60"
+                  >
+                    <Tag className="size-4" />
+                    {labeling ? "Labeling…" : "Download labeled"}
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => void downloadMedia(generation.src)}

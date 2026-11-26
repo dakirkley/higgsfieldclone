@@ -123,8 +123,30 @@ and the mock's sample media. Billing, the ledger, auth and the generation
 pipeline are shared, so a fix ships to every niche.
 
 ```bash
-NEXT_PUBLIC_NICHE=default   # Vireo (empty means the same)
+NEXT_PUBLIC_NICHE=default       # Vireo (empty means the same)
+NEXT_PUBLIC_NICHE=real-estate   # Agent Hero: listing media for real estate agents
 ```
+
+**Agent Hero** (`niches/real-estate`) sells listing tools modeled on
+Higgsfield Property Studio's photo formats, rebuilt on public-API models:
+virtual staging (four styles), listing enhance, day to dusk, curb appeal,
+kitchen remodel, paint & floors, floor plan to 3D (all Marketing Studio Flare
+edits of the agent's photo), Flash Tour (3–5 photos → Seedance 2.5) and an
+exterior reveal (Kling 3.0). Property Studio's narrated floor-plan Walkthrough
+is not in the API and is not offered.
+
+Preset fields a pack can use beyond prompt + model + settings:
+
+| Field | Effect |
+|---|---|
+| `photo: { label, hint }` | The preset edits the user's photo: Generate stays disabled until an image is attached; the prompt becomes optional notes. |
+| `disclosure` | Copied onto each result at submit (server-side). The lightbox shows it and offers **Download labeled**, which burns the label in (MLS rules require disclosure of altered listing photos). |
+| `before` | Example input: the preset page shows a before/after slider against the cover. |
+| `mediaMode` | Opens the generator in that model media mode (e.g. Seedance `references`). |
+| `coverAspect` | Tile/hero ratio of the cover. |
+
+Any single-photo image edit also gets **Compare before / after** in the
+lightbox.
 
 Each niche gets its own Vercel project, domain, MongoDB database, Stripe
 products and Resend sender — all built from this repo with a different
@@ -139,7 +161,9 @@ Adding a niche:
 2. Register it in `niches/index.ts`.
 3. Narrow `models.include` / `models.exclude` to what the niche sells.
 4. `pnpm test` — `tests/niches.test.ts` checks every pack: model ids exist and
-   are sold, presets run on sold models, footer links resolve, media files exist.
+   are sold, presets run on sold models with valid settings and modes, photo
+   presets take a photo, every link (footer, CTAs, `?preset=`) resolves, and
+   every media file exists.
 
 `NEXT_PUBLIC_BRAND_NAME`, `EMAIL_FROM` and `SUPPORT_EMAIL` override the pack
 when set; leave them blank to use the pack's values.
@@ -166,7 +190,12 @@ Key files: `lib/generations/{submit,finalize,reconcile,cancel}.ts`,
 
 1. Create the Atlas cluster, R2 bucket, Resend domain and Stripe products.
 2. Set every `(required)` variable from `.env.example` in Vercel (Production + Preview).
-3. `vercel.json` schedules `/api/cron/reconcile` every minute (send `CRON_SECRET`).
+3. `vercel.json` schedules `/api/cron/reconcile` once a day, the most Vercel's
+   Hobby plan allows (a more frequent schedule fails the deploy). Webhooks
+   finish runs; the reconciler is the safety net for stuck runs, refunds and
+   copy retries. For production, run it every minute: on Vercel Pro set the
+   schedule to `* * * * *`, or have an external cron (e.g. cron-job.org) call
+   `GET /api/cron/reconcile` with `Authorization: Bearer $CRON_SECRET`.
 4. Stripe webhook endpoint: `https://<domain>/api/webhooks/stripe` with events
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
    `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`,

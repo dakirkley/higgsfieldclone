@@ -16,6 +16,8 @@ the component here, backward compatible.
   `selection` (multi-select). `gallery/` is its private internals.
 - **`GenerationTile` / `CardActions`** (`generation-card.tsx`) and
   **`GenerationDetailModal`** (lightbox) render one generation.
+- **`BeforeAfter`** (`before-after.tsx`): drag/arrow-key comparison slider of
+  an input photo and its result (lightbox, preset pages).
 - **`ScreenEmptyState`**, **`ProjectCreateModal` / `ProjectActions`**.
 
 Design invariants: dark only; lime `bg-primary`/`bg-lime` is reserved for the

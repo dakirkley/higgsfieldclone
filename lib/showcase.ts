@@ -29,16 +29,23 @@ export const FAMILY_COVERS: Record<string, string> = {
 }
 
 /** Looping preview videos for model cards (falls back to the cover image). */
-export const FAMILY_LOOPS: Record<string, string> = {
-  Seedance: "/media/loops/seedance.mp4",
-  Kling: "/media/loops/kling.mp4",
-}
+export const FAMILY_LOOPS: Record<string, string> = NICHE.familyMedia
+  ? Object.fromEntries(
+      Object.entries(NICHE.familyMedia).flatMap(([family, media]) =>
+        media.loop ? [[family, media.loop]] : []
+      )
+    )
+  : {
+      Seedance: "/media/loops/seedance.mp4",
+      Kling: "/media/loops/kling.mp4",
+    }
 
 export function familyCover(
   family: string,
   surface: "image" | "video" | "audio"
 ): string {
   return (
+    NICHE.familyMedia?.[family]?.cover ??
     FAMILY_COVERS[family] ??
     (surface === "image"
       ? "/media/models/soul.jpg"

@@ -6,7 +6,7 @@ Operating Vireo in production. Everything below is idempotent unless noted.
 
 | Signal | Where | Healthy |
 |---|---|---|
-| Reconciler | Vercel → Cron → `/api/cron/reconcile` | 200 every minute; JSON summary with small numbers |
+| Reconciler | Vercel → Cron → `/api/cron/reconcile` | 200 on every run (daily on Hobby, every minute on Pro or an external cron); JSON summary with small numbers |
 | In-flight runs | Admin → Generations → status `queued` / `in_progress` | Nothing older than `RUN_TIMEOUT_MINUTES` (30) |
 | Pending submits | Admin → Generations → `pending_submit` | Empty after 2 minutes |
 | Pricing | Admin → Models & pricing | No pink "placeholder" or "Reprice" badges |
@@ -27,8 +27,8 @@ Operating Vireo in production. Everything below is idempotent unless noted.
 
 1. Admin → Generations, filter by status. Note the platform request id.
 2. The user can press **Check status** on the tile (after 90 s), or wait for
-   the reconciler (runs every minute; anything untouched for 3 minutes is
-   re-fetched).
+   the reconciler (anything untouched for 3 minutes is re-fetched on its next
+   run: every minute on Pro or an external cron, once a day on Vercel Hobby).
 3. After `RUN_TIMEOUT_MINUTES` the reconciler cancels (if queued) or fails the
    run and refunds. A late platform success is still delivered to the user
    (logged as "late delivery"), without re-charging.

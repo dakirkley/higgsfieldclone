@@ -23,8 +23,13 @@ export interface PresetView {
   settings: Record<string, unknown>
   coverUrl: string
   coverVideoUrl?: string
+  coverAspect?: number
   category: string
   active: boolean
+  photo?: { label: string; hint: string }
+  disclosure?: string
+  beforeUrl?: string
+  mediaMode?: string
 }
 
 export function coverFor(slug: string): string {
@@ -44,8 +49,13 @@ function toView(doc: PresetDoc): PresetView {
     settings: doc.settings,
     coverUrl: doc.coverUrl,
     ...(doc.coverVideoUrl ? { coverVideoUrl: doc.coverVideoUrl } : {}),
+    ...(doc.coverAspect ? { coverAspect: doc.coverAspect } : {}),
     category: doc.category,
     active: doc.active,
+    ...(doc.photo ? { photo: doc.photo } : {}),
+    ...(doc.disclosure ? { disclosure: doc.disclosure } : {}),
+    ...(doc.beforeUrl ? { beforeUrl: doc.beforeUrl } : {}),
+    ...(doc.mediaMode ? { mediaMode: doc.mediaMode } : {}),
   }
 }
 
@@ -53,7 +63,7 @@ function toView(doc: PresetDoc): PresetView {
 export async function seedPresets(): Promise<number> {
   const { presets } = await collections()
   let inserted = 0
-  for (const seed of PRESET_SEED) {
+  for (const { before, ...seed } of PRESET_SEED) {
     const now = new Date()
     const result = await presets.updateOne(
       { slug: seed.slug },
@@ -62,6 +72,7 @@ export async function seedPresets(): Promise<number> {
           _id: new ObjectId(),
           ...seed,
           coverUrl: coverFor(seed.slug),
+          ...(before ? { beforeUrl: before } : {}),
           ...(PRESET_LOOPS[seed.slug]
             ? { coverVideoUrl: PRESET_LOOPS[seed.slug] }
             : {}),

@@ -17,6 +17,7 @@ import {
   withTransaction,
 } from "@/lib/billing/ledger"
 import { planOf } from "@/lib/billing/plans"
+import { getPreset } from "@/lib/presets"
 import {
   extraItems,
   factorFor,
@@ -191,6 +192,9 @@ export async function submitGeneration(
   const priceUsd = usdForRequest(usdRule, request, media, quote.units)
   await guardPrice(model.id, request.path, request.body, priceUsd)
 
+  // The label a result must carry comes from the stored preset, not the client.
+  const preset = input.presetId ? await getPreset(input.presetId) : null
+
   let projectId: ObjectId | null = null
   if (input.projectId) {
     if (!ObjectId.isValid(input.projectId))
@@ -242,6 +246,7 @@ export async function submitGeneration(
     aspect: aspectOf(plane.settings),
     isPublic: false,
     ...(input.presetId ? { presetId: input.presetId } : {}),
+    ...(preset?.disclosure ? { disclosure: preset.disclosure } : {}),
     createdAt: now,
     updatedAt: now,
     finalizeAttempts: 0,

@@ -18,6 +18,7 @@ import { settingLabel } from "@/components/studio/settings-dialog"
 import type { GeneratorTab, ModelEntry } from "@/generation/catalog/types"
 import { FAMILY_LOOPS, familyCover } from "@/lib/showcase"
 import { cn } from "@/lib/utils"
+import { NICHE } from "@/niches"
 
 import { Badge, ModelIcon, ModelPicker } from "./model-picker"
 import { MediaZone } from "./media-zone"
@@ -82,11 +83,11 @@ export function ModelCard({ generator }: { generator: Generator }) {
       {preset ? (
         <button
           type="button"
-          aria-label="Remove effect"
+          aria-label={`Remove ${NICHE.effects.itemLabel}`}
           onClick={generator.clearPreset}
-          className="absolute top-2 left-2 flex h-6 items-center gap-1 rounded-lg bg-black/40 px-2 text-xs text-white backdrop-blur-md"
+          className="absolute top-2 left-2 flex h-6 items-center gap-1 rounded-lg bg-black/40 px-2 text-xs text-white capitalize backdrop-blur-md"
         >
-          Effect <X className="size-3" />
+          {NICHE.effects.itemLabel} <X className="size-3" />
         </button>
       ) : null}
     </div>
@@ -121,8 +122,12 @@ export function PromptCard({ generator }: { generator: Generator }) {
         htmlFor={`prompt-${generator.surface}`}
         className="text-sm text-muted-foreground"
       >
-        {preset ? "Your subject" : "Prompt"}
-        {model.requirePrompt ? "" : preset ? "" : " (optional)"}
+        {preset?.photo ? "Notes" : preset ? "Your subject" : "Prompt"}
+        {model.requirePrompt
+          ? ""
+          : preset && !preset.photo
+            ? ""
+            : " (optional)"}
       </label>
       <textarea
         id={`prompt-${generator.surface}`}
@@ -140,9 +145,11 @@ export function PromptCard({ generator }: { generator: Generator }) {
         }}
         rows={4}
         placeholder={
-          preset
-            ? `e.g. “a fox in a red scarf” — ${preset.title} adds the look`
-            : PLACEHOLDER[generator.tab]
+          preset?.photo
+            ? preset.photo.hint
+            : preset
+              ? `e.g. “a fox in a red scarf” — ${preset.title} adds the look`
+              : PLACEHOLDER[generator.tab]
         }
         className="min-h-24 resize-none bg-transparent text-sm leading-5 text-foreground outline-none placeholder:text-muted-foreground"
       />

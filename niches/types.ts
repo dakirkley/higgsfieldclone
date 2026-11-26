@@ -22,6 +22,11 @@ export interface Niche {
   /** "How it works" steps on each generator's empty canvas. */
   steps: Record<Surface, readonly Step[]>
   footer: NicheFooter
+  /**
+   * Per model family overrides of the shared family covers and loops (model
+   * picker, model strip, generator header), so cards stay on-topic.
+   */
+  familyMedia?: Readonly<Record<string, { cover: string; loop?: string }>>
   /** Which catalog models this deployment sells. Omit to sell every model. */
   models?: ModelFilter
   presets: NichePresets
@@ -75,6 +80,8 @@ export interface NicheHome {
     secondary: Cta
     video: string
     poster: string
+    /** Darken the hero media behind the copy (for bright footage). */
+    scrim?: boolean
   }
   promo: {
     title: Headline
@@ -95,6 +102,8 @@ export interface NicheHome {
 export interface NicheEffects {
   /** Nav and footer label for /effects. */
   navLabel: string
+  /** What one preset is called on its page ("effect", "tool"). Lowercase. */
+  itemLabel: string
   title: string
   description: string
   ogImage: string
@@ -143,6 +152,29 @@ export interface PresetSeed {
   settings: Record<string, unknown>
   category: string
   order: number
+  /**
+   * The preset edits the user's own photo: Generate stays disabled until an
+   * image is attached, and the prompt becomes optional notes.
+   */
+  photo?: PresetPhoto
+  /**
+   * Label every result must carry (e.g. "Virtually staged"): shown on the
+   * result and burned into its labeled download. MLS rules require it.
+   */
+  disclosure?: string
+  /** Example input (a /public path) for the before/after on the preset page. */
+  before?: string
+  /** width / height of the cover loop; stills use the gallery's own crops. */
+  coverAspect?: number
+  /** Media mode the generator opens in (a model `mediaModes` id, e.g. "references"). */
+  mediaMode?: string
+}
+
+export interface PresetPhoto {
+  /** What to upload, e.g. "a photo of the empty room". */
+  label: string
+  /** Placeholder for the optional notes field. */
+  hint: string
 }
 
 export interface NichePresets {

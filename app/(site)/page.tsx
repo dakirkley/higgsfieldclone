@@ -86,6 +86,7 @@ export default async function ExplorePage() {
             poster={hero.poster}
             className="absolute inset-0 size-full object-[50%_70%]"
           />
+          {hero.scrim ? <div className="absolute inset-0 bg-black/45" /> : null}
           <div className="absolute inset-0 bg-gradient-to-b from-page/75 via-transparent via-45% to-page" />
           <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_55%,rgba(15,17,19,0.9)_100%)]" />
         </div>

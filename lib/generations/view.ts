@@ -36,6 +36,8 @@ export interface GenerationView {
   isPublic: boolean
   projectId?: string
   presetId?: string
+  /** Label this result must carry (virtual staging etc.). */
+  disclosure?: string
   createdAt: number
   finishedAt?: number
 }

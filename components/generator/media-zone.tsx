@@ -99,7 +99,12 @@ export function MediaZone({ generator }: { generator: Generator }) {
   if (!model) return null
 
   const modes = model.mediaModes ?? []
-  const activeMode = inputMode ?? modeView ?? modes[0]?.id
+  const presetMode = modes.some(
+    (mode) => mode.id === generator.preset?.mediaMode
+  )
+    ? generator.preset?.mediaMode
+    : undefined
+  const activeMode = inputMode ?? modeView ?? presetMode ?? modes[0]?.id
   const limits = activeMode ? inputRoles(model, activeMode) : model.roles
   const slots = slotRoles(model, activeMode)
   const referenceKinds = (Object.keys(REFERENCE_ROLE) as MediaKind[]).filter(
