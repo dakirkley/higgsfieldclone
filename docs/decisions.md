@@ -171,7 +171,7 @@ image, Plus 6 / 8, Ultra 8 / 12.
   offered. MAGI-2 is on Higgsfield accounts but not in the API; it was used
   only to make the pack's own marketing clips. Altered-photo results carry a
   server-copied `disclosure` and a labeled download (MLS disclosure rules).
-  Brand, domain (`agent-hero-dakeninc.vercel.app`, Vercel project `agent-hero`) and support address are
+  Brand, domain (`agent-hero-pi.vercel.app`, Vercel project `agent-hero`) and support address are
   placeholders; `EMAIL_FROM` defaults to Resend's test sender until a domain
   is verified.
 - **GoHighLevel email (2026-11-26):** with `GHL_API_TOKEN` + `GHL_LOCATION_ID`

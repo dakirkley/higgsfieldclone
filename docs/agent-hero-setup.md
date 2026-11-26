@@ -7,7 +7,10 @@ Vercel only.
 **Where things are**
 
 - Vercel team **Daken Inc Projects**, project **agent-hero** (Hobby plan).
-- Live URLs: `https://agent-hero-pi.vercel.app` (also `agent-hero-dakeninc.vercel.app`).
+- Live URL: `https://agent-hero-pi.vercel.app` — the public address; `APP_URL`,
+  `AUTH_URL` and `HF_WEBHOOK_BASE_URL` point here. The team-scoped alias
+  `agent-hero-dakeninc.vercel.app` stays behind Vercel's login, so never use it
+  for links, webhooks or customers.
 - Production deploys from branch `claude/lucid-hamilton-9trvg9` until it is
   merged to `main`.
 - **Environment variables:** Vercel → agent-hero → Settings → **Environments**
@@ -49,8 +52,7 @@ Vercel only.
    [
      {
        "AllowedOrigins": [
-         "https://agent-hero-pi.vercel.app",
-         "https://agent-hero-dakeninc.vercel.app"
+         "https://agent-hero-pi.vercel.app"
        ],
        "AllowedMethods": ["GET", "HEAD"],
        "AllowedHeaders": ["*"],
