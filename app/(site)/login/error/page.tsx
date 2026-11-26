@@ -18,7 +18,7 @@ const ERRORS: Record<string, Copy> = {
   Verification: {
     icon: Clock,
     title: "That link has expired",
-    body: "Sign-in links work once and only for an hour. It may have been used already, or opened after it expired. Request a fresh one and you'll be in.",
+    body: "Sign-in links work once and expire after a short time. It may have been used already, or opened after it expired. Request a fresh one and you'll be in.",
     action: "Send a new link",
   },
   AccessDenied: {

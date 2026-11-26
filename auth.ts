@@ -7,6 +7,7 @@ import { ObjectId } from "mongodb"
 import MagicLinkEmail, { magicLinkText } from "@/emails/magic-link"
 import { isDisposableEmail, normalizeEmail } from "@/lib/auth/disposable"
 import { BRAND } from "@/lib/brand"
+import { emailLinkFor } from "@/lib/auth/email-link"
 import { grantCredits } from "@/lib/billing/ledger"
 import type { Role } from "@/lib/db/collections"
 import { mongoClient } from "@/lib/db/mongo"
@@ -84,8 +85,10 @@ function config(): NextAuthConfig {
           if (!byEmail.ok || !byIp.ok)
             throw new Error("Too many sign-in emails. Try again later.")
           const host = new URL(url).host
+          // One rewrite-proof parameter instead of Auth.js's three (see lib/auth/email-link.ts).
+          const link = emailLinkFor(url)
           const props = {
-            url,
+            url: link,
             brand: BRAND.name,
             host,
             expiresInMinutes: linkMaxAge / 60,
@@ -96,7 +99,7 @@ function config(): NextAuthConfig {
             subject: `Sign in to ${BRAND.name}`,
             react: MagicLinkEmail(props),
             text: magicLinkText(props),
-            devUrl: url,
+            devUrl: link,
           })
         },
       }),
