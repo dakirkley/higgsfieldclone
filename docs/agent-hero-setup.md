@@ -136,9 +136,15 @@ generate a staging image → buy credits with Stripe test card
   to Pro and set the schedule in `vercel.json` to `* * * * *`, or use an
   external cron (e.g. cron-job.org) calling `GET /api/cron/reconcile` with
   header `Authorization: Bearer <CRON_SECRET>` every minute.
-- **Prices:** run `pnpm pricing:sync` with the live Higgsfield key (or set
-  prices in Admin → Models & pricing). Review the Flash Tour cost (≈925 credits
-  for 10 s at the 2× markup) and plan amounts in `lib/billing/plans.ts`.
+- **Prices:** synced against the live API on 2026-11-26. The ten photo tools
+  run on Marketing Image 2.5 Flare, which Higgsfield bills by tokens, so its
+  price is a cautious estimate from the published rates: **90 credits** per
+  photo ($0.90 at the 2× markup; about $0.45 cost). Exterior Reveal is 85,
+  Flash Tour 925 (10 s). Once real runs show the actual cost (Higgsfield
+  console → usage), lower it in Admin → Models & pricing. A model still on a
+  placeholder price is never sold on the live API — Generate stays off with
+  "This option isn't available yet". Review plan amounts in
+  `lib/billing/plans.ts` against these prices.
 - **Stripe:** switch to live keys and live price IDs.
 - **Legal:** review Terms/Privacy pages for the Agent Hero brand and the
   virtual-staging disclosure language.

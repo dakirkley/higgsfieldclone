@@ -106,6 +106,16 @@ const MS_QUALITY = {
   quality: { low: 0.25, medium: 0.5, high: 1, xhigh: 1.5, max: 2.2 },
   resolution: { "1k": 0.7, "2k": 1, "4k": 1.8 },
 }
+/** Marketing Studio Flare / Sunburst: see the token note in the table. */
+const FLARE: Omit<PriceRule, "source"> = {
+  usd: 0.4,
+  per: "request",
+  factors: {
+    quality: { low: 0.1, medium: 0.3, high: 1, xhigh: 1.5, max: 2.2 },
+    resolution: { "1k": 0.35, "2k": 1, "4k": 4 },
+  },
+  perItem: { role: "reference", included: 0, usd: 0.05 },
+}
 const SOUL = { resolution: { "720p": 1, "1080p": 1.3 } }
 const WAN_3_RES = { resolution: { "480p": 0.5, "720p": 1, "1080p": 2 } }
 const GENJUTSU_RES = {
@@ -118,8 +128,20 @@ export const PLACEHOLDER_PRICING: PricingTable = {
   "higgsfield-ai/soul/cinema": output(0.1, SOUL),
   "higgsfield-ai/soul/standard": output(0.08, SOUL),
   "marketing-studio/image": request(0.06, MS_QUALITY),
-  "marketing-studio/image/flare": request(0.08, MS_QUALITY),
-  "marketing-studio/image/sunburst": request(0.08, MS_QUALITY),
+  /*
+   * Token-metered (POST /estimate answers with a description):
+   * "Per 1M tokens: text input $5, cached text input $1.25, text output $10;
+   * image input $8, cached image input $2, image output $30. Quality
+   * defaults to high. Final cost uses actual token usage and standard credit
+   * rounding."
+   * Upper-bound reading, so a run never costs more than it is charged:
+   * high/2k output ≈ 11–17k image tokens (2.8–4.4 MP at GPT-image token
+   * density) → $0.40; each input photo ≈ ≤6k image tokens → $0.05; prompt
+   * text is < $0.01. Other qualities and resolutions scale by output tokens
+   * (≈ pixel area). Measure real runs and lower via Admin → Models.
+   */
+  "marketing-studio/image/flare": described(FLARE),
+  "marketing-studio/image/sunburst": described(FLARE),
   "xai/grok-imagine-image-2.0": request(0.05, {
     quality: { low: 0.6, medium: 1 },
     resolution: { "1k": 1, "2k": 1.5 },

@@ -69,6 +69,13 @@ function ImageLayout({ generator }: { generator: Generator }) {
   }, [])
   const { model } = generator
   if (!model) return null
+  const needsPhoto = Boolean(
+    generator.preset?.photo &&
+    !generator.media.some((item) => item.kind === "image")
+  )
+  const started = Boolean(
+    generator.preset || generator.prompt.trim() || generator.media.length
+  )
   const enhanceKey = model.enhanceSetting
   const enhanceOn =
     enhanceKey && typeof generator.settings[enhanceKey] === "boolean"
@@ -89,8 +96,7 @@ function ImageLayout({ generator }: { generator: Generator }) {
           ref={dockRef}
           className="pointer-events-auto flex w-full max-w-[1120px] flex-col gap-2"
         >
-          {generator.preset?.photo &&
-          !generator.media.some((item) => item.kind === "image") ? (
+          {needsPhoto ? (
             <PhotoPicker
               generator={generator}
               maxPhotos={1}
@@ -171,6 +177,18 @@ function ImageLayout({ generator }: { generator: Generator }) {
               </>
             }
           />
+          {/* Phones have no hover, so say why Generate is off right here. */}
+          {started &&
+          !needsPhoto &&
+          !generator.canGenerate &&
+          generator.disabledReason ? (
+            <p
+              role="status"
+              className="self-center rounded-full bg-page/90 px-3 py-1 text-center text-xs text-muted-foreground backdrop-blur"
+            >
+              {generator.disabledReason}
+            </p>
+          ) : null}
         </div>
       </div>
     </div>

@@ -199,6 +199,12 @@ image, Plus 6 / 8, Ultra 8 / 12.
   2K), so phone shots upload fast on cellular. The asset library's empty
   state shows a visible Upload button, and the cookie notice is a short
   strip on phones.
+- **Flare priced from its token rates (2026-11-26):** the estimate endpoint
+  answers Marketing Image Flare/Sunburst with per-token rates, so their rule
+  is hand-derived (`source: "description"`) as an upper bound: $0.40 per
+  high/2k image plus $0.05 per input photo, scaled by quality and pixel area.
+  Until then every listing photo tool was unsellable on the live API. The
+  image dock now also shows why Generate is off (phones have no hover).
 - **Sign-in links survive link rewriting (2026-11-26):** emails link to
   `/api/auth/email-link?k=<base64url>`, one parameter that forwards only to
   this site's Auth.js callback, so trackers that mangle `&` can't drop the
