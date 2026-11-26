@@ -67,10 +67,10 @@ export function CookieConsent() {
         <div
           role="dialog"
           aria-label="Cookie notice"
-          className="fixed right-4 bottom-4 left-4 z-[60] flex max-w-sm flex-col gap-3 rounded-2xl border border-white/5 bg-surface p-5 shadow-2xl sm:left-auto"
+          className="fixed right-3 bottom-3 left-3 z-[60] flex max-w-sm flex-col gap-2.5 rounded-2xl border border-white/5 bg-surface p-3.5 shadow-2xl sm:right-4 sm:bottom-4 sm:left-auto sm:gap-3 sm:p-5"
         >
-          <p className="text-lg font-semibold">Cookie notice</p>
-          <p className="text-sm text-muted-foreground">
+          <p className="hidden text-lg font-semibold sm:block">Cookie notice</p>
+          <p className="text-xs text-muted-foreground sm:text-sm">
             We use essential cookies to keep you signed in. With your permission
             we&apos;d also use analytics cookies to improve the studio. See our{" "}
             <Link
@@ -81,24 +81,29 @@ export function CookieConsent() {
             </Link>
             .
           </p>
-          <div className="flex flex-col gap-2">
+          {/* Phones: two buttons side by side and a text link, so the notice
+              covers a strip of the screen rather than half of it. */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-1">
             <button
               type="button"
+              aria-label="Accept all cookies"
               className="btn-keycap h-10 rounded-[10px] text-sm font-semibold"
               onClick={() => decide({ analytics: true, marketing: true })}
             >
-              Accept all cookies
+              Accept all<span className="hidden sm:inline"> cookies</span>
             </button>
             <button
               type="button"
+              aria-label="Reject non-essential cookies"
               className="h-10 rounded-[10px] bg-white/10 text-sm font-medium hover:bg-white/15"
               onClick={() => decide({ analytics: false, marketing: false })}
             >
-              Reject non-essential cookies
+              Reject
+              <span className="hidden sm:inline"> non-essential cookies</span>
             </button>
             <button
               type="button"
-              className="h-10 rounded-[10px] border border-white/10 text-sm font-medium hover:bg-white/5"
+              className="col-span-2 h-6 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground sm:col-span-1 sm:h-10 sm:rounded-[10px] sm:border sm:border-white/10 sm:text-sm sm:font-medium sm:text-foreground sm:no-underline sm:hover:bg-white/5"
               onClick={() => setPreferences(true)}
             >
               Cookie preferences

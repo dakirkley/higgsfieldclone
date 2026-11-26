@@ -9,6 +9,8 @@ the component here, backward compatible.
   generator; `modelSlot` swaps in the model picker, `extraActions` adds pills.
 - **`AssetLibraryModal`** behind every "+" / add-media action: Uploads tab plus
   image/video/audio tabs. Enforces per-kind limits from catalog capacities.
+  (Exception: a preset's photo step, `components/generator/photo-picker.tsx`,
+  opens the device picker directly and links to this modal as a fallback.)
 - **`SettingsDialog`** renders every `model.settings` field (enum → Select,
   range → Slider, boolean → switch). Add settings in the model file, not here.
 - **`UserGenerations`** is the only feed of a user's generations (virtualized

@@ -136,6 +136,18 @@ export function useGenerator(surface: Surface, presets: PresetView[] = []) {
         setModelId(surface, found.modelId)
         setSetting(found.modelId, found.settings)
         setPreset(surface, found.id)
+        // Keep attached photos only where the tool's model can use them
+        // (a staging photo carries across styles; tour photos don't leak
+        // into a single-frame tool, where they'd block Generate unseen).
+        const target = findModel(found.modelId)
+        if (target) {
+          const known = target.mediaModes?.some(
+            (mode) => mode.id === found.mediaMode
+          )
+          const roles = inputRoles(target, known ? found.mediaMode : undefined)
+          const kept = media.filter((item) => (roles[item.role] ?? 0) > 0)
+          if (kept.length !== media.length) setMediaState(surface, kept)
+        }
       }
     }
     if (animate && surface === "video") {

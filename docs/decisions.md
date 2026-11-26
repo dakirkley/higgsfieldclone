@@ -186,6 +186,23 @@ image, Plus 6 / 8, Ultra 8 / 12.
 - **Reconcile cron is daily (2026-11-26):** Vercel Hobby rejects schedules
   more frequent than once a day. Webhooks finish runs; for production run the
   reconciler every minute (Vercel Pro or an external cron, see README).
+- **Phone-first photo step (2026-11-26):** a preset with `photo` (listing
+  tools) shows `PhotoPicker` (`components/generator/photo-picker.tsx`): one
+  large button that opens the device's own picker (camera or photo library),
+  uploads and attaches. On the image dock it replaces the "+" hint until a
+  photo is in; in the video panel it replaces the frames/references zone and
+  shows removable thumbnails. "Or pick from my uploads" still opens
+  `AssetLibraryModal`. Photos go to image references, else the start frame
+  (`photo-target.ts`); opening a tool drops attached media its model can't
+  take. Before upload, `lib/studio/prepare-photo.ts` turns HEIC into JPEG
+  and scales photos over 4 MB to 3072 px on the long edge (the tools output
+  2K), so phone shots upload fast on cellular. The asset library's empty
+  state shows a visible Upload button, and the cookie notice is a short
+  strip on phones.
+- **Sign-in links survive link rewriting (2026-11-26):** emails link to
+  `/api/auth/email-link?k=<base64url>`, one parameter that forwards only to
+  this site's Auth.js callback, so trackers that mangle `&` can't drop the
+  token.
 
 ## Implementation decisions (build)
 

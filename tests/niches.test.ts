@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest"
 
 import { MODELS as ALL_MODELS } from "@/generation/catalog/models.generated"
 import { parseSettings } from "@/generation/catalog/parse-settings"
+import { photoTarget } from "@/components/generator/photo-target"
 import type { GeneratorTab } from "@/generation/catalog/types"
 import { NICHES, nicheAllowsModel, resolveNiche } from "@/niches"
 import type { Niche } from "@/niches"
@@ -126,9 +127,11 @@ describe.each(Object.entries(NICHES))("niche %s", (key, niche) => {
           model.mediaModes?.map((mode) => mode.id),
           preset.slug
         ).toContain(preset.mediaMode)
+      // The phone photo step needs somewhere to put the picture, in the
+      // tool's own input mode.
       if (preset.photo)
         expect(
-          (model.roles.reference ?? 0) + (model.roles.start ?? 0),
+          photoTarget(model, [], preset.mediaMode)?.max ?? 0,
           `${preset.slug} needs a model that takes a photo`
         ).toBeGreaterThan(0)
     }

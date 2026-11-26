@@ -496,6 +496,13 @@ function EmptyState({
             : "Upload a reference or generate media to see it here"}
         </span>
       </span>
+      {onUpload ? (
+        // Visual cue only: the whole empty state is the upload button.
+        <span className="flex h-10 items-center gap-1.5 rounded-full bg-white px-5 text-sm font-semibold text-[#14151a]">
+          <Plus className="size-4" aria-hidden />
+          {uploading ? "Uploading…" : "Upload"}
+        </span>
+      ) : null}
     </div>
   )
   return onUpload ? (

@@ -37,6 +37,8 @@ import type {
 } from "@/generation/catalog/types"
 import { cn } from "@/lib/utils"
 
+import { PhotoPicker } from "./photo-picker"
+import { photoTarget } from "./photo-target"
 import type { Generator } from "./use-generator"
 
 const KIND_ICON = { image: ImageIcon, video: Video, audio: AudioLines } as const
@@ -97,6 +99,12 @@ export function MediaZone({ generator }: { generator: Generator }) {
   const [uploading, setUploading] = useState(false)
   const [localError, setLocalError] = useState<string | null>(null)
   if (!model) return null
+  // Listing tools ask for the agent's photos in one big, phone-friendly step.
+  if (
+    generator.preset?.photo &&
+    photoTarget(model, media, generator.preset.mediaMode)
+  )
+    return <PhotoPicker generator={generator} />
 
   const modes = model.mediaModes ?? []
   const presetMode = modes.some(

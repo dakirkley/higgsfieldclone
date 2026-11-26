@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { ChevronRight, ImagePlus, Wand2 } from "lucide-react"
+import { ChevronRight, Wand2 } from "lucide-react"
 
 import { PromptBox } from "@/components/studio/prompt-box"
 import { StudioPromptBox } from "@/components/studio/studio-prompt-box"
@@ -13,6 +13,7 @@ import { NICHE } from "@/niches"
 import { Canvas } from "./canvas"
 import { ControlPanel, GenerateButton } from "./control-panel"
 import { ModelIcon, ModelPicker } from "./model-picker"
+import { PhotoPicker } from "./photo-picker"
 import { useGenerator, type Generator } from "./use-generator"
 
 /**
@@ -86,8 +87,16 @@ function ImageLayout({ generator }: { generator: Generator }) {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-3 pb-3 md:px-6 md:pb-6">
         <div
           ref={dockRef}
-          className="pointer-events-auto w-full max-w-[1120px]"
+          className="pointer-events-auto flex w-full max-w-[1120px] flex-col gap-2"
         >
+          {generator.preset?.photo &&
+          !generator.media.some((item) => item.kind === "image") ? (
+            <PhotoPicker
+              generator={generator}
+              maxPhotos={1}
+              className="rounded-[20px] bg-page/90 p-2 backdrop-blur"
+            />
+          ) : null}
           <StudioPromptBox
             skin="glass"
             className="w-full"
@@ -150,13 +159,6 @@ function ImageLayout({ generator }: { generator: Generator }) {
                   >
                     Enhance
                   </PromptBox.Pill>
-                ) : null}
-                {generator.preset?.photo &&
-                !generator.media.some((item) => item.kind === "image") ? (
-                  <span className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground">
-                    <ImagePlus className="size-3.5" aria-hidden />
-                    Add {generator.preset.photo.label} with +
-                  </span>
                 ) : null}
                 {generator.preset ? (
                   <PromptBox.Pill
