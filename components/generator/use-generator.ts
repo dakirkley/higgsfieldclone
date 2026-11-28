@@ -54,10 +54,14 @@ function newKey(): string {
 }
 
 /** Apply a preset's template to the user's text ("{subject}" placeholder). */
-export function presetPrompt(template: string, subject: string): string {
+export function presetPrompt(
+  template: string,
+  subject: string,
+  emptySubject = "a striking subject"
+): string {
   const clean = subject.trim()
   return template.includes("{subject}")
-    ? template.replace("{subject}", clean || "a striking subject").trim()
+    ? template.replace("{subject}", clean || emptySubject).trim()
     : `${clean ? `${clean}, ` : ""}${template}`
 }
 
@@ -200,7 +204,7 @@ export function useGenerator(surface: Surface, presets: PresetView[] = []) {
   /* ── Validation and price ──────────────────────────────────────────────── */
   const inputMode = model ? inferInputMode(model, media) : undefined
   const finalPrompt = preset
-    ? presetPrompt(preset.promptTemplate, prompt)
+    ? presetPrompt(preset.promptTemplate, prompt, preset.emptySubject)
     : prompt
   const validation = useMemo(() => {
     if (!model)
@@ -223,13 +227,25 @@ export function useGenerator(surface: Surface, presets: PresetView[] = []) {
     }
   }, [finalPrompt, inputMode, media, model, settings])
 
-  const quote = useMemo(
-    () =>
-      model
-        ? tryPriceFor(model.id, settings, media, pricing.table, finalPrompt)
-        : null,
-    [finalPrompt, media, model, pricing.table, settings]
-  )
+  const quote = useMemo(() => {
+    if (!model) return null
+    const priced = tryPriceFor(
+      model.id,
+      settings,
+      media,
+      pricing.table,
+      finalPrompt
+    )
+    // A flat-priced preset (the walkthrough) shows its own price; the server
+    // charges it and never less than cost.
+    return priced && preset?.credits && preset.modelId === model.id
+      ? {
+          ...priced,
+          credits: preset.credits,
+          provisional: false,
+        }
+      : priced
+  }, [finalPrompt, media, model, preset, pricing.table, settings])
 
   const hasInput = finalPrompt.trim().length > 0 || media.length > 0
   // Photo presets (staging, renovation…) edit the user's own picture.

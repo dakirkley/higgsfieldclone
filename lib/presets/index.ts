@@ -30,6 +30,28 @@ export interface PresetView {
   disclosure?: string
   beforeUrl?: string
   mediaMode?: string
+  /** Flat credits per run (from the pack, see PresetSeed.credits). */
+  credits?: number
+  emptySubject?: string
+}
+
+/** Pack-only fields, looked up by slug so a stored row can't change them. */
+function packFields(slug: string): Pick<PresetView, "credits" | "emptySubject"> {
+  const seed = PRESET_SEED.find((item) => item.slug === slug)
+  return {
+    ...(seed?.credits ? { credits: seed.credits } : {}),
+    ...(seed?.emptySubject ? { emptySubject: seed.emptySubject } : {}),
+  }
+}
+
+/** Flat credits for one run of a preset on its own model, if the pack sets one. */
+export function presetFlatCredits(
+  slug: string | undefined,
+  modelId: string
+): number | undefined {
+  if (!slug) return undefined
+  const seed = PRESET_SEED.find((item) => item.slug === slug)
+  return seed?.credits && seed.modelId === modelId ? seed.credits : undefined
 }
 
 export function coverFor(slug: string): string {
@@ -56,6 +78,7 @@ function toView(doc: PresetDoc): PresetView {
     ...(doc.disclosure ? { disclosure: doc.disclosure } : {}),
     ...(doc.beforeUrl ? { beforeUrl: doc.beforeUrl } : {}),
     ...(doc.mediaMode ? { mediaMode: doc.mediaMode } : {}),
+    ...packFields(doc.slug),
   }
 }
 
@@ -63,7 +86,11 @@ function toView(doc: PresetDoc): PresetView {
 export async function seedPresets(): Promise<number> {
   const { presets } = await collections()
   let inserted = 0
-  for (const { before, ...seed } of PRESET_SEED) {
+  for (const { before, ...packSeed } of PRESET_SEED) {
+    // credits / emptySubject stay in the pack (read by slug), not in the row.
+    const seed = { ...packSeed }
+    delete seed.credits
+    delete seed.emptySubject
     const now = new Date()
     const result = await presets.updateOne(
       { slug: seed.slug },
@@ -107,10 +134,14 @@ export async function getPreset(slug: string): Promise<PresetView | null> {
 }
 
 /** Apply a preset template to the user's prompt. */
-export function applyTemplate(template: string, subject: string): string {
+export function applyTemplate(
+  template: string,
+  subject: string,
+  emptySubject = "a striking subject"
+): string {
   const clean = subject.trim()
   return template.includes("{subject}")
-    ? template.replace("{subject}", clean || "a striking subject").trim()
+    ? template.replace("{subject}", clean || emptySubject).trim()
     : `${clean ? `${clean}, ` : ""}${template}`
 }
 

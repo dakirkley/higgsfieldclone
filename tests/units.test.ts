@@ -158,4 +158,13 @@ describe("preset templates", () => {
     )
     expect(applyTemplate("neon city", "a fox")).toBe("a fox, neon city")
   })
+
+  it("uses the preset's own stand-in when the notes are empty", () => {
+    expect(applyTemplate('reads: "{subject}"', "", "Welcome home.")).toBe(
+      'reads: "Welcome home."'
+    )
+    expect(applyTemplate('reads: "{subject}"', "Hi", "Welcome home.")).toBe(
+      'reads: "Hi"'
+    )
+  })
 })

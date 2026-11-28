@@ -17,13 +17,15 @@ import {
   withTransaction,
 } from "@/lib/billing/ledger"
 import { planOf } from "@/lib/billing/plans"
-import { getPreset } from "@/lib/presets"
+import { getPreset, presetFlatCredits } from "@/lib/presets"
 import {
   extraItems,
   factorFor,
   quoteRequest,
+  roundCredits,
   usdForRequest,
 } from "@/lib/billing/price"
+import { creditConfig } from "@/lib/billing/config"
 import { pricingContext } from "@/lib/billing/pricing"
 import {
   collections,
@@ -195,6 +197,15 @@ export async function submitGeneration(
   // The label a result must carry comes from the stored preset, not the client.
   const preset = input.presetId ? await getPreset(input.presetId) : null
 
+  // A preset with a flat price (the floor plan walkthrough) charges that
+  // price, from the pack, but never less than the run's Higgsfield cost.
+  const flatCredits = preset
+    ? presetFlatCredits(preset.slug, model.id)
+    : undefined
+  const cost = flatCredits
+    ? Math.max(flatCredits, roundCredits(priceUsd / creditConfig().creditUsd))
+    : quote.credits
+
   let projectId: ObjectId | null = null
   if (input.projectId) {
     if (!ObjectId.isValid(input.projectId))
@@ -229,19 +240,30 @@ export async function submitGeneration(
       ...(name ? { name } : {}),
     })),
     status: "pending_submit",
-    cost: quote.credits,
+    cost,
     costSplit: { subscription: 0, topup: 0 },
     refunded: 0,
     priceUsd,
-    billing: {
-      units: quote.units,
-      provisional: quote.provisional,
-      creditsPerUnit: creditRule.credits * factorFor(creditRule, request.body),
-      unitScale: quote.unitScale,
-      unitOffset: quote.unitOffset,
-      extraCredits:
-        (creditRule.perItem?.credits ?? 0) * extraItems(creditRule, media),
-    },
+    billing: flatCredits
+      ? {
+          // Flat price: nothing to true up at finalize.
+          units: quote.units,
+          provisional: false,
+          creditsPerUnit: cost / Math.max(1, quote.units),
+          unitScale: 0,
+          unitOffset: quote.units,
+          extraCredits: 0,
+        }
+      : {
+          units: quote.units,
+          provisional: quote.provisional,
+          creditsPerUnit:
+            creditRule.credits * factorFor(creditRule, request.body),
+          unitScale: quote.unitScale,
+          unitOffset: quote.unitOffset,
+          extraCredits:
+            (creditRule.perItem?.credits ?? 0) * extraItems(creditRule, media),
+        },
     outputs: [],
     aspect: aspectOf(plane.settings),
     isPublic: false,

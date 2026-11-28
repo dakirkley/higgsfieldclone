@@ -15,7 +15,7 @@ export const realEstateNiche: Niche = {
     name: "Agent Hero",
     tagline: "Show-ready listing media from the photos you already have",
     description:
-      "Agent Hero turns listing photos into show-ready media: virtual staging, twilight shots, renovation previews, 3D floor plans and video tours — with MLS disclosure labels built in.",
+      "Agent Hero turns listing photos into show-ready media: virtual staging, twilight shots, renovation previews, 3D floor plans, narrated floor plan walkthroughs and video tours — with MLS disclosure labels built in.",
     titleSuffix: "AI listing media for real estate agents",
     // Placeholders until the domain is set up (see docs/decisions.md → Niche packs).
     productionUrl: "https://agent-hero-pi.vercel.app",
@@ -87,7 +87,7 @@ export const realEstateNiche: Niche = {
     itemLabel: "tool",
     title: "Listing tools",
     description:
-      "Virtual staging, photo fixes, renovation previews, 3D floor plans and video tours. Pick a tool, upload your photo and generate.",
+      "Virtual staging, photo fixes, renovation previews, 3D floor plans, floor plan walkthroughs and video tours. Pick a tool, upload your photo and generate.",
     ogImage: `${MEDIA}/presets/staging-scandinavian.jpg`,
     eyebrow: { label: "Try for free", href: "/image?preset=staging-modern" },
   },
@@ -262,6 +262,7 @@ export const realEstateNiche: Niche = {
       "grok-image-2",
       "ideogram-4",
       "seedance-2.5",
+      "wan-3",
       "kling-3-std",
       "kling-3-pro",
       "kling-o3",

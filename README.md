@@ -133,9 +133,10 @@ NEXT_PUBLIC_NICHE=real-estate   # Agent Hero: listing media for real estate agen
 Higgsfield Property Studio's photo formats, rebuilt on public-API models:
 virtual staging (four styles), listing enhance, day to dusk, curb appeal,
 kitchen remodel, paint & floors, floor plan to 3D (all Marketing Studio Flare
-edits of the agent's photo), Flash Tour (3–5 photos → Seedance 2.5) and an
-exterior reveal (Kling 3.0). Property Studio's narrated floor-plan Walkthrough
-is not in the API and is not offered.
+edits of the agent's photo), a narrated Floor Plan Walkthrough (floor plan
+plus optional 3D render and room photos → Wan 3.0, 30 s at 1080p with
+narration as native audio, flat-priced), Flash Tour (3–5 photos → Seedance
+2.5) and an exterior reveal (Kling 3.0).
 
 Preset fields a pack can use beyond prompt + model + settings:
 
@@ -143,6 +144,8 @@ Preset fields a pack can use beyond prompt + model + settings:
 |---|---|
 | `photo: { label, hint }` | The preset edits the user's photo: Generate stays disabled until an image is attached; the prompt becomes optional notes. |
 | `disclosure` | Copied onto each result at submit (server-side). The lightbox shows it and offers **Download labeled**, which burns the label in (MLS rules require disclosure of altered listing photos). |
+| `credits` | Flat price per run, read from the pack on every submit (never stored in the database). The server charges it but never less than the run's Higgsfield cost; no finalize true-up. |
+| `emptySubject` | Text used for `{subject}` when the notes are left empty. |
 | `before` | Example input: the preset page shows a before/after slider against the cover. |
 | `mediaMode` | Opens the generator in that model media mode (e.g. Seedance `references`). |
 | `coverAspect` | Tile/hero ratio of the cover. |

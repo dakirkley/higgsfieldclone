@@ -167,13 +167,25 @@ image, Plus 6 / 8, Ultra 8 / 12.
   REST API or MCP, so we rebuilt the photo formats on public models: one-photo
   edits on Marketing Studio Flare (GPT Image 2.5, keeps room geometry), Flash
   Tour on Seedance 2.5 references, exterior reveal on Kling 3.0. The narrated
-  Walkthrough (multi-stage agent, ~1,500–2,000 Higgsfield credits) is not
-  offered. MAGI-2 is on Higgsfield accounts but not in the API; it was used
+  Walkthrough (multi-stage agent, ~1,500–2,000 Higgsfield credits) is not in
+  the API; see the Floor Plan Walkthrough entry below for our version. MAGI-2 is on Higgsfield accounts but not in the API; it was used
   only to make the pack's own marketing clips. Altered-photo results carry a
   server-copied `disclosure` and a labeled download (MLS disclosure rules).
   Brand, domain (`agent-hero-pi.vercel.app`, Vercel project `agent-hero`) and support address are
   placeholders; `EMAIL_FROM` defaults to Resend's test sender until a domain
   is verified.
+- **Floor Plan Walkthrough (2026-11-28):** our take on Property Studio's
+  narrated Walkthrough, in one run because the REST API has no text-to-speech
+  or video stitching. Wan 3.0 reference-to-video takes the floor plan (first
+  image), an optional Floor Plan to 3D render and room photos (up to 10
+  images), and the agent's notes as the narration script; native audio voices
+  it. 30 s at 1080p (Wan 3.0's ceiling) costs $0.20/s = $6.00. Picked over
+  Seedance 2.5 (720p max, $13.87 for 30 s) and Wan 3.0 Prime ($8.40). The
+  preset carries a flat `credits` price (placeholder 1,500 until the owner
+  sets it), read from the pack by slug on every submit and never below the
+  run's cost; the result is labeled as a concept rendering. Longer tours
+  (45 s to 4 min) would need Extend runs plus stitching, not built. Its cover
+  is a copy of the Floor Plan to 3D cover until a real walkthrough is made.
 - **GoHighLevel email (2026-11-26):** with `GHL_API_TOKEN` + `GHL_LOCATION_ID`
   set, every email (sign-in link, credits added) goes through that
   sub-account: upsert the contact by email, send via Conversations, then add

@@ -168,6 +168,15 @@ export interface PresetSeed {
   coverAspect?: number
   /** Media mode the generator opens in (a model `mediaModes` id, e.g. "references"). */
   mediaMode?: string
+  /**
+   * Flat price in credits for one run of this preset, whatever the settings.
+   * Read from the pack (never stored in the database) on every submit; the
+   * server never charges less than the run's Higgsfield cost. Omit to price
+   * per model like any other generation.
+   */
+  credits?: number
+  /** Stands in for `{subject}` when the user leaves the notes empty. */
+  emptySubject?: string
 }
 
 export interface PresetPhoto {
