@@ -134,7 +134,7 @@ Higgsfield Property Studio's photo formats, rebuilt on public-API models:
 virtual staging (four styles), listing enhance, day to dusk, curb appeal,
 kitchen remodel, paint & floors, floor plan to 3D (all Marketing Studio Flare
 edits of the agent's photo), a narrated Floor Plan Walkthrough (floor plan
-plus optional 3D render and room photos → Wan 3.0, 30 s at 1080p with
+plus optional 3D render and room photos → MAGI-2, or Wan 3.0 as the alternate, 30 s at 1080p with
 narration as native audio, flat-priced), Flash Tour (3–5 photos → Seedance
 2.5) and an exterior reveal (Kling 3.0).
 

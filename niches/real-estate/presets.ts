@@ -25,8 +25,9 @@ const STAGED = "Virtually staged"
 
 /**
  * PLACEHOLDER PRICE — Dave picks the real one. Flat credits for one floor
- * plan walkthrough, on either model. One 30 s 1080p run costs about $6.00 on
- * Wan 3.0 (1,200 credits at the usual 2× markup) and $2.40 on MAGI-2 (480).
+ * plan walkthrough, on either model. One 30 s 1080p run costs about $2.40 on
+ * MAGI-2, the default (480 credits at the usual 2× markup), and $6.00 on the
+ * Wan 3.0 alternate (1,200).
  */
 export const WALKTHROUGH_CREDITS = 1500
 
@@ -232,13 +233,33 @@ const SEED: PresetSeed[] = [
   },
   {
     // Modeled on Property Studio's narrated Walkthrough. The REST API has no
-    // text-to-speech or stitching, so this is one Wan 3.0 run: the floor plan
+    // text-to-speech or stitching, so this is one MAGI-2 run: the floor plan
     // (plus an optional Floor Plan to 3D render and room photos) as image
     // references, and the narration as native audio from the script.
+    // MAGI-2 is the default (owner's choice, Nov 29 2026); Wan 3.0 is the
+    // alternate below.
     slug: "floor-plan-walkthrough",
     title: "Floor Plan Walkthrough",
     description:
       "Upload a floor plan and get a 30-second narrated walkthrough video that follows its layout room by room. Add the 3D render or room photos for a closer match.",
+    surface: "video",
+    modelId: "magi-2",
+    promptTemplate: WALKTHROUGH_PROMPT,
+    emptySubject: WALKTHROUGH_SCRIPT,
+    settings: { aspectRatio: "16:9", duration: 30, generateAudio: true },
+    category: "Floor plans",
+    order: 11,
+    photo: WALKTHROUGH_PHOTO,
+    disclosure: WALKTHROUGH_LABEL,
+    mediaMode: "references",
+    coverAspect: 16 / 9,
+    credits: WALKTHROUGH_CREDITS,
+  },
+  {
+    slug: "floor-plan-walkthrough-wan",
+    title: "Floor Plan Walkthrough (Wan 3.0)",
+    description:
+      "The same narrated 30-second floor plan walkthrough, rendered with the Wan 3.0 model in 1080p with native sound.",
     surface: "video",
     modelId: "wan-3",
     promptTemplate: WALKTHROUGH_PROMPT,
@@ -249,24 +270,6 @@ const SEED: PresetSeed[] = [
       resolution: "1080p",
       generateAudio: true,
     },
-    category: "Floor plans",
-    order: 11,
-    photo: WALKTHROUGH_PHOTO,
-    disclosure: WALKTHROUGH_LABEL,
-    mediaMode: "references",
-    coverAspect: 16 / 9,
-    credits: WALKTHROUGH_CREDITS,
-  },
-  {
-    slug: "floor-plan-walkthrough-magi",
-    title: "Floor Plan Walkthrough (MAGI-2)",
-    description:
-      "The same narrated 30-second floor plan walkthrough, rendered with the MAGI-2 model in 1080p with native sound.",
-    surface: "video",
-    modelId: "magi-2",
-    promptTemplate: WALKTHROUGH_PROMPT,
-    emptySubject: WALKTHROUGH_SCRIPT,
-    settings: { aspectRatio: "16:9", duration: 30, generateAudio: true },
     category: "Floor plans",
     order: 12,
     photo: WALKTHROUGH_PHOTO,

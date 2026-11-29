@@ -181,15 +181,15 @@ image, Plus 6 / 8, Ultra 8 / 12.
   or video stitching. Wan 3.0 reference-to-video takes the floor plan (first
   image), an optional Floor Plan to 3D render and room photos (up to 10
   images), and the agent's notes as the narration script; native audio voices
-  it. 30 s at 1080p (Wan 3.0's ceiling) costs $0.20/s = $6.00. Picked over
+  it (first built on Wan 3.0; see the MAGI-2 switch below). 30 s at 1080p (Wan 3.0's ceiling) costs $0.20/s = $6.00. Picked over
   Seedance 2.5 (720p max, $13.87 for 30 s) and Wan 3.0 Prime ($8.40). The
   preset carries a flat `credits` price (placeholder 1,500 until the owner
   sets it), read from the pack by slug on every submit and never below the
-  run's cost; the result is labeled as a concept rendering. A second tool,
-  Floor Plan Walkthrough (MAGI-2), runs the same prompt on Sand AI's MAGI-2
-  (`sand/magi-2/*`, documented on open.higgsfield.ai, not on the docs site):
-  1080p only, native audio included, $0.08/s = $2.40 per 30 s run. It is
-  offered side by side until a test run shows which looks better. Longer tours
+  run's cost; the result is labeled as a concept rendering. Since Nov 29 the
+  main tool (`floor-plan-walkthrough`) runs on Sand AI's MAGI-2 instead
+  (owner's choice): `sand/magi-2/*`, documented on open.higgsfield.ai, not on
+  the docs site; 1080p only, native audio included, $0.08/s = $2.40 per 30 s
+  run. The Wan 3.0 version stays as `floor-plan-walkthrough-wan`. Longer tours
   (45 s to 4 min) would need Extend runs plus stitching, not built. Its cover
   is a copy of the Floor Plan to 3D cover until a real walkthrough is made.
 - **GoHighLevel email (2026-11-26):** with `GHL_API_TOKEN` + `GHL_LOCATION_ID`
