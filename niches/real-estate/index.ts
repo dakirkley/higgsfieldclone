@@ -263,6 +263,7 @@ export const realEstateNiche: Niche = {
       "ideogram-4",
       "seedance-2.5",
       "wan-3",
+      "magi-2",
       "kling-3-std",
       "kling-3-pro",
       "kling-o3",

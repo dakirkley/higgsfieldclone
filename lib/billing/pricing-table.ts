@@ -272,6 +272,11 @@ export const PLACEHOLDER_PRICING: PricingTable = {
     per: "second",
     factors: WAN_3_RES,
   }),
+  // MAGI-2: "USD 0.08 per second of requested video; the default 5-second
+  // video costs USD 0.40. Generated audio is included." (1080p only)
+  "sand/magi-2/text-to-video": described({ usd: 0.08, per: "second" }),
+  "sand/magi-2/image-to-video": described({ usd: 0.08, per: "second" }),
+  "sand/magi-2/reference-to-video": described({ usd: 0.08, per: "second" }),
   "alibaba/wan-3.0-prime/text-to-video": second(0.15, RES_480_1080),
   "alibaba/wan-3.0-prime/image-to-video": second(0.15, RES_480_1080),
   "alibaba/wan-3.0-prime/reference-to-video": second(0.15, RES_480_1080),

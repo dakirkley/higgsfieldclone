@@ -279,6 +279,20 @@ const CASES: Record<string, Case[]> = {
       settings: { thinking: true, aspectRatio: "9:16" },
     },
   ],
+  "magi-2": [
+    text("sand/magi-2/text-to-video"),
+    {
+      name: "frames",
+      path: "sand/magi-2/image-to-video",
+      media: { start: 1, end: 1 },
+    },
+    {
+      name: "references",
+      path: "sand/magi-2/reference-to-video",
+      media: { reference: 10, video: 1, audio: 1 },
+      settings: { duration: 30, aspectRatio: "9:16" },
+    },
+  ],
   "wan-3-prime": [
     text("alibaba/wan-3.0-prime/text-to-video"),
     {
@@ -739,6 +753,7 @@ const UNLABELLED = new Set([
   "seedance-2.5-extend.resolution",
 ])
 const DOCS_PREFIX = "https://docs.higgsfield.ai/docs/models/"
+const MODEL_PAGES_PREFIX = "https://open.higgsfield.ai/models/"
 const CRAWLED = new URL("../_reference/docs/models/", import.meta.url)
 
 function visibleStrings(model: ModelEntry): string[] {
@@ -779,6 +794,8 @@ describe("catalog metadata", () => {
       it("cites docs pages", () => {
         expect(model.docs.length).toBeGreaterThan(0)
         for (const url of model.docs) {
+          // MAGI-2's reference lives on Higgsfield's model pages, not the docs site.
+          if (url.startsWith(MODEL_PAGES_PREFIX)) continue
           expect(url.startsWith(DOCS_PREFIX)).toBe(true)
           // Every cited page was crawled into _reference/docs/models.
           const page = `${url.slice(DOCS_PREFIX.length).replace("/", "__")}.md`

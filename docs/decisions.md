@@ -168,8 +168,10 @@ image, Plus 6 / 8, Ultra 8 / 12.
   edits on Marketing Studio Flare (GPT Image 2.5, keeps room geometry), Flash
   Tour on Seedance 2.5 references, exterior reveal on Kling 3.0. The narrated
   Walkthrough (multi-stage agent, ~1,500–2,000 Higgsfield credits) is not in
-  the API; see the Floor Plan Walkthrough entry below for our version. MAGI-2 is on Higgsfield accounts but not in the API; it was used
-  only to make the pack's own marketing clips. Altered-photo results carry a
+  the API; see the Floor Plan Walkthrough entry below for our version. MAGI-2 was first thought to be
+  missing from the API (it is not on the docs site) and was used to make
+  the pack's own marketing clips; it is in the API under `sand/magi-2/*`
+  (see below). Altered-photo results carry a
   server-copied `disclosure` and a labeled download (MLS disclosure rules).
   Brand, domain (`agent-hero-pi.vercel.app`, Vercel project `agent-hero`) and support address are
   placeholders; `EMAIL_FROM` defaults to Resend's test sender until a domain
@@ -183,7 +185,11 @@ image, Plus 6 / 8, Ultra 8 / 12.
   Seedance 2.5 (720p max, $13.87 for 30 s) and Wan 3.0 Prime ($8.40). The
   preset carries a flat `credits` price (placeholder 1,500 until the owner
   sets it), read from the pack by slug on every submit and never below the
-  run's cost; the result is labeled as a concept rendering. Longer tours
+  run's cost; the result is labeled as a concept rendering. A second tool,
+  Floor Plan Walkthrough (MAGI-2), runs the same prompt on Sand AI's MAGI-2
+  (`sand/magi-2/*`, documented on open.higgsfield.ai, not on the docs site):
+  1080p only, native audio included, $0.08/s = $2.40 per 30 s run. It is
+  offered side by side until a test run shows which looks better. Longer tours
   (45 s to 4 min) would need Extend runs plus stitching, not built. Its cover
   is a copy of the Floor Plan to 3D cover until a real walkthrough is made.
 - **GoHighLevel email (2026-11-26):** with `GHL_API_TOKEN` + `GHL_LOCATION_ID`

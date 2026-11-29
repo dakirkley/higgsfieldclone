@@ -25,10 +25,24 @@ const STAGED = "Virtually staged"
 
 /**
  * PLACEHOLDER PRICE — Dave picks the real one. Flat credits for one floor
- * plan walkthrough. One run (Wan 3.0, 30 s at 1080p) costs about $6.00 on
- * Higgsfield, which is 600 credits at cost and 1,200 at the usual 2× markup.
+ * plan walkthrough, on either model. One 30 s 1080p run costs about $6.00 on
+ * Wan 3.0 (1,200 credits at the usual 2× markup) and $2.40 on MAGI-2 (480).
  */
 export const WALKTHROUGH_CREDITS = 1500
+
+const WALKTHROUGH_PROMPT =
+  'Narrated real estate walkthrough video of the home in the reference images. The first image is the floor plan: follow its exact room layout, proportions, doors and windows, and tour the rooms in a natural path starting at the front entry, the way a buyer would walk through. Any other images show the furnished 3D layout or photos of the rooms: match their finishes, colors and furniture. One smooth, continuous, stabilized gimbal camera move at eye level, bright natural daylight, photorealistic interiors, no people, no on-screen text or labels. Audio: a warm, professional real estate narrator voiceover in clear English at a relaxed pace, reading this script: "{subject}". Soft, light background music under the voice.'
+
+const WALKTHROUGH_SCRIPT =
+  "Welcome home. Step inside and take a look around: an open, light-filled layout, a kitchen made for gathering, and bedrooms with room to grow. Schedule your private showing today."
+
+const WALKTHROUGH_PHOTO = {
+  label: "a floor plan image",
+  hint: "Narration script, e.g. “Welcome to 12 Oak Lane: three bedrooms, two baths…” Leave blank for a general intro.",
+}
+
+const WALKTHROUGH_LABEL =
+  "Virtual walkthrough — concept rendering, not actual footage"
 const CONCEPT = "Concept rendering — not current condition"
 
 const SEED: PresetSeed[] = [
@@ -227,10 +241,8 @@ const SEED: PresetSeed[] = [
       "Upload a floor plan and get a 30-second narrated walkthrough video that follows its layout room by room. Add the 3D render or room photos for a closer match.",
     surface: "video",
     modelId: "wan-3",
-    promptTemplate:
-      'Narrated real estate walkthrough video of the home in the reference images. The first image is the floor plan: follow its exact room layout, proportions, doors and windows, and tour the rooms in a natural path starting at the front entry, the way a buyer would walk through. Any other images show the furnished 3D layout or photos of the rooms: match their finishes, colors and furniture. One smooth, continuous, stabilized gimbal camera move at eye level, bright natural daylight, photorealistic interiors, no people, no on-screen text or labels. Audio: a warm, professional real estate narrator voiceover in clear English at a relaxed pace, reading this script: "{subject}". Soft, light background music under the voice.',
-    emptySubject:
-      "Welcome home. Step inside and take a look around: an open, light-filled layout, a kitchen made for gathering, and bedrooms with room to grow. Schedule your private showing today.",
+    promptTemplate: WALKTHROUGH_PROMPT,
+    emptySubject: WALKTHROUGH_SCRIPT,
     settings: {
       aspectRatio: "16:9",
       duration: 30,
@@ -239,11 +251,26 @@ const SEED: PresetSeed[] = [
     },
     category: "Floor plans",
     order: 11,
-    photo: {
-      label: "a floor plan image",
-      hint: "Narration script, e.g. “Welcome to 12 Oak Lane: three bedrooms, two baths…” Leave blank for a general intro.",
-    },
-    disclosure: "Virtual walkthrough — concept rendering, not actual footage",
+    photo: WALKTHROUGH_PHOTO,
+    disclosure: WALKTHROUGH_LABEL,
+    mediaMode: "references",
+    coverAspect: 16 / 9,
+    credits: WALKTHROUGH_CREDITS,
+  },
+  {
+    slug: "floor-plan-walkthrough-magi",
+    title: "Floor Plan Walkthrough (MAGI-2)",
+    description:
+      "The same narrated 30-second floor plan walkthrough, rendered with the MAGI-2 model in 1080p with native sound.",
+    surface: "video",
+    modelId: "magi-2",
+    promptTemplate: WALKTHROUGH_PROMPT,
+    emptySubject: WALKTHROUGH_SCRIPT,
+    settings: { aspectRatio: "16:9", duration: 30, generateAudio: true },
+    category: "Floor plans",
+    order: 12,
+    photo: WALKTHROUGH_PHOTO,
+    disclosure: WALKTHROUGH_LABEL,
     mediaMode: "references",
     coverAspect: 16 / 9,
     credits: WALKTHROUGH_CREDITS,
@@ -264,7 +291,7 @@ const SEED: PresetSeed[] = [
       generateAudio: false,
     },
     category: "Video",
-    order: 12,
+    order: 13,
     photo: {
       label: "3–5 listing photos",
       hint: "Optional notes — e.g. “end on the backyard”, “slower pace”",
@@ -283,7 +310,7 @@ const SEED: PresetSeed[] = [
       "Slow, smooth cinematic drone push-in toward the house in the photo. Gentle breeze in the trees, warm window lights, stable elegant real estate film camera move, no cuts. Keep the house exactly as in the photo, no people, no text.",
     settings: { duration: 5, generateAudio: false },
     category: "Video",
-    order: 13,
+    order: 14,
     photo: {
       label: "an exterior photo",
       hint: "Optional notes — e.g. “orbit to the left”, “end on the front door”",
